@@ -1,5 +1,5 @@
-import dayjs from "dayjs";
-import { LiftRecord } from "../types/lifts";
+import dayjs, { Dayjs } from "dayjs";
+import { LiftRecord, UserLiftTarget } from "../types/lifts";
 
 export const roundToQuarterKg = (weight: number): number =>
   Math.round(weight * 4) / 4;
@@ -152,9 +152,26 @@ export const describeMaxHint = (
 
 // A set worth marking (LIV-A2, LIV-A4). An ordinary set is `null`, so it gets
 // no border at all and gold keeps its meaning (LIV-A5).
+// How far one rep count's max went up. gain is null when that count had no
+// max before.
+export interface RepGain {
+  reps: number;
+  gain: number | null;
+}
+
 export type Celebration =
-  | { kind: "max"; reps: number; gain: number | null } // gain: kg over the last best
+  // gains: every rep count the set is a new max for, highest reps first (LIV-M2)
+  | { kind: "max"; reps: number; gains: RepGain[] }
   | { kind: "new"; reps: number }; // the first set of a new lift
+
+// The heaviest weight logged for this many reps or more, or 0 for none.
+const findBestFor = (records: LiftRecord[], reps: number): number =>
+  Math.max(
+    0,
+    ...records
+      .filter((record) => (record.reps ?? 0) >= reps)
+      .map((record) => record.weight)
+  );
 
 export const findCelebration = (
   records: LiftRecord[],
@@ -162,21 +179,48 @@ export const findCelebration = (
   reps: number
 ): Celebration | null => {
   if (records.length === 0) return { kind: "new", reps };
-  const best = Math.max(
-    0,
-    ...records
-      .filter((record) => (record.reps ?? 0) >= reps)
-      .map((record) => record.weight)
-  );
-  if (!(weight > best)) return null;
-  return { kind: "max", reps, gain: best ? roundToQuarterKg(weight - best) : null };
+  const beaten = findBeatenMaxes(records, reps, weight);
+  if (!beaten.includes(reps)) return null;
+  const gains = beaten
+    .slice()
+    .reverse()
+    .map((count) => {
+      const best = findBestFor(records, count);
+      return { reps: count, gain: best ? roundToQuarterKg(weight - best) : null };
+    });
+  return { kind: "max", reps, gains };
+};
+
+// "32.5 kg for 5 reps, 7.5 kg for 3 reps and 2.5 kg for 1 rep"
+const listGains = (gains: RepGain[]): string => {
+  const parts = gains.map(({ reps, gain }) => `${gain} kg for ${formatReps(reps)}`);
+  return parts.length > 1
+    ? `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`
+    : parts[0];
 };
 
 // The words that go with the border, so the celebration does not rely on
-// motion or colour alone (MOT-19, CORE-02).
+// motion or colour alone (MOT-19, CORE-02). Each gain is named with its own
+// rep count, so the message is true for every count it covers.
 export const describeCelebration = (celebration: Celebration): string => {
   if (celebration.kind === "new") return "This is your starting point.";
-  return celebration.gain === null
-    ? `Your first ${celebration.reps}-rep max.`
-    : `Up ${celebration.gain} kg on your last best.`;
+  const firsts = celebration.gains.filter(({ gain }) => gain === null);
+  const ups = celebration.gains.filter(({ gain }) => gain !== null);
+  const sentences: string[] = [];
+  if (firsts.length === 1) sentences.push(`Your first ${firsts[0].reps}-rep max.`);
+  if (firsts.length > 1) {
+    const counts = firsts.map(({ reps }) => reps).reverse();
+    sentences.push(`Your first max for ${formatBeatenReps(counts)}.`);
+  }
+  const isOnlyGain = ups.length === 1 && firsts.length === 0;
+  if (isOnlyGain) sentences.push(`Up ${ups[0].gain} kg on your last best.`);
+  else if (ups.length > 0) sentences.push(`Up ${listGains(ups)}.`);
+  return sentences.join(" ");
 };
+
+// A target date has passed once its day is over (LIV-T1). Targets without a
+// date never pass.
+export const hasTargetDatePassed = (
+  target: Pick<UserLiftTarget, "date">,
+  now: Dayjs = dayjs()
+): boolean => Boolean(target.date) && dayjs(target.date).isBefore(now, "day");

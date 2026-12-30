@@ -1,5 +1,5 @@
 import dayjs, { Dayjs } from "dayjs";
-import { roundToQuarterKg } from "../../lifts/liftMaths";
+import { hasTargetDatePassed, roundToQuarterKg } from "../../lifts/liftMaths";
 import { LiftRecord, UserLiftTarget } from "../../types/lifts";
 
 export interface LiftSummary {
@@ -76,9 +76,18 @@ export interface TargetSummary {
   status: string; // "10 kg to go by 31 Mar 2027"
 }
 
+const describeTargetStatus = (toGo: number, target: UserLiftTarget, now: Dayjs): string => {
+  if (toGo <= 0) return "You have reached your target";
+  const date = dayjs(target.date).format("D MMM YYYY");
+  return hasTargetDatePassed(target, now)
+    ? `${toGo} kg to go. The date, ${date}, has passed`
+    : `${toGo} kg to go by ${date}`;
+};
+
 export const summariseTarget = (
   summary: LiftSummary,
-  target: UserLiftTarget
+  target: UserLiftTarget,
+  now: Dayjs = dayjs()
 ): TargetSummary => {
   const toGo = roundToQuarterKg(target.weight - summary.heaviestWeight);
   return {
@@ -86,9 +95,6 @@ export const summariseTarget = (
     liftName: summary.liftName,
     progress: `${summary.heaviestWeight} of ${target.weight} kg`,
     fraction: Math.min(1, summary.heaviestWeight / target.weight),
-    status:
-      toGo <= 0
-        ? "You have reached your target"
-        : `${toGo} kg to go by ${dayjs(target.date).format("D MMM YYYY")}`,
+    status: describeTargetStatus(toGo, target, now),
   };
 };

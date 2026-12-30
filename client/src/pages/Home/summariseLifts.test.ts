@@ -86,10 +86,20 @@ describe("summariseTarget", () => {
   });
 
   it("says how far there is to go", () => {
-    expect(summariseTarget(summary, target(160))).toMatchObject({
+    expect(summariseTarget(summary, target(160), now)).toMatchObject({
       progress: "150 of 160 kg",
       status: "10 kg to go by 31 Mar 2027",
     });
+  });
+
+  it("says when the date has passed", () => {
+    const late = summariseTarget(summary, { ...target(170), date: "2026-12-01" }, now);
+    expect(late.status).toBe("20 kg to go. The date, 1 Dec 2026, has passed");
+  });
+
+  it("still counts today as before the date", () => {
+    const today = summariseTarget(summary, { ...target(170), date: "2026-12-30" }, now);
+    expect(today.status).toBe("20 kg to go by 30 Dec 2026");
   });
 
   it("says when the target is reached", () => {

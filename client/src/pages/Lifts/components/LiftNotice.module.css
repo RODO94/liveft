@@ -29,6 +29,12 @@
   cursor: pointer;
 }
 
+.actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-xs);
+}
+
 .undo {
   background: var(--color-bg-action);
   color: var(--color-text-on-action);

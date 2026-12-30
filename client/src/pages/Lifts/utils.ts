@@ -25,3 +25,41 @@ export const describeLiftDeletion = (
   title: `Delete ${liftName.toLowerCase()}?`,
   message: `${describeLoss(setCount, hasTarget)} You cannot undo this.`,
 });
+
+// The progress chart shows at most a year, so its points stay far enough
+// apart to read: the latest month and the 11 before it.
+export const CHART_MONTH_COUNT = 12;
+
+export const keepChartMonths = <T extends { month: string }>(monthlyBests: T[]): T[] => {
+  const latest = monthlyBests[monthlyBests.length - 1];
+  if (!latest) return [];
+  const [year, month] = latest.month.split("-").map(Number);
+  const earliest = new Date(Date.UTC(year, month - CHART_MONTH_COUNT, 1))
+    .toISOString()
+    .slice(0, 7);
+  return monthlyBests.filter((best) => best.month >= earliest);
+};
+
+// Labelling every point makes them overlap from about 8 months. Only the
+// latest, the highest and the first are labelled, in that order of
+// importance, and a label too close to one already chosen is left out.
+// Returns the indexes of the points to label.
+export const pickLabelledPoints = (
+  points: { x: number; weight: number }[],
+  minGap: number
+): number[] => {
+  if (points.length === 0) return [];
+  const latest = points.length - 1;
+  const highest = points.reduce(
+    (best, point, index) => (point.weight > points[best].weight ? index : best),
+    0
+  );
+  const chosen: number[] = [];
+  for (const index of [latest, highest, 0]) {
+    const isFarEnough = chosen.every(
+      (other) => other !== index && Math.abs(points[other].x - points[index].x) >= minGap
+    );
+    if (isFarEnough) chosen.push(index);
+  }
+  return chosen.sort((a, b) => a - b);
+};

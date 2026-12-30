@@ -5,7 +5,7 @@ import { rememberPerson } from "../../session";
 import { UserBase } from "../../types/users";
 import { cx } from "../../ui/cx";
 import shared from "../../ui/shared.module.css";
-import { useDocumentTitle } from "../../ui/useDocumentTitle";
+import PageHeading from "../../ui/PageHeading/PageHeading";
 import Wordmark from "../../ui/Wordmark/Wordmark";
 import styles from "./Who.module.css";
 
@@ -19,13 +19,13 @@ export default function Who() {
   // LIV-03: the status container is in the page first, then its text arrives.
   const [loadingMessage, setLoadingMessage] = useState("");
 
-  useDocumentTitle("Who is lifting?");
-
   useEffect(() => {
     let isCurrent = true;
-    setLoadingMessage("Loading people");
+    // Say so only if loading takes longer than 300 ms (STA-02).
+    const showMessage = window.setTimeout(() => setLoadingMessage("Loading people"), 300);
     getUsers().then((response) => {
       if (!isCurrent) return;
+      window.clearTimeout(showMessage);
       setLoadingMessage("");
       if (response.success) setPeople({ status: "loaded", users: response.data });
       else {
@@ -35,6 +35,7 @@ export default function Who() {
     });
     return () => {
       isCurrent = false;
+      window.clearTimeout(showMessage);
     };
   }, [attempt]);
 
@@ -49,10 +50,13 @@ export default function Who() {
         <Wordmark size='large' />
       </header>
       <main className={styles.main}>
-        <h1 className={styles.title}>Who is lifting?</h1>
-        <div role='status' className={shared.visuallyHidden}>
+        <PageHeading documentTitle='Who is lifting?' className={styles.title}>
+          Who is lifting?
+        </PageHeading>
+        {/* Visible, so the empty space below reads as loading (CORE-03). */}
+        <p role='status' className={cx(shared.muted, styles.loading)}>
           {people.status === "loading" ? loadingMessage : ""}
-        </div>
+        </p>
         {people.status === "loaded" && (
           <ul className={styles.list}>
             {people.users.map((user) => (

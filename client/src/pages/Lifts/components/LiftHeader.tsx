@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import PageHeading from "../../../ui/PageHeading/PageHeading";
 import styles from "./LiftHeader.module.css";
 
 export default function LiftHeader({ liftName }: { liftName: string }) {
@@ -20,7 +21,9 @@ export default function LiftHeader({ liftName }: { liftName: string }) {
         </svg>
         All lifts
       </Link>
-      <h1 className={styles.title}>{liftName}</h1>
+      <PageHeading documentTitle={liftName} className={styles.title}>
+        {liftName}
+      </PageHeading>
     </header>
   );
 }

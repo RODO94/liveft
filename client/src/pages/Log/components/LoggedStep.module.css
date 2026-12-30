@@ -26,13 +26,16 @@
 
 .result {
   position: relative;
-  margin-top: var(--space-md);
-  padding: var(--space-md);
   border-radius: var(--radius-md);
 }
 
+/* Only a ring needs the inset; an ordinary set lines up on the left. */
+.result[data-has-ring="true"] {
+  padding: var(--space-md);
+}
+
 .text {
-  margin: 0;
+  margin: var(--space-md) 0 0;
   font-size: 1.125rem;
 }
 

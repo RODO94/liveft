@@ -5,6 +5,10 @@
   background: var(--color-bg-page);
   color: var(--color-text-default);
   font-family: Inter, system-ui, sans-serif;
+  /* Centre the content in a column on wide screens; the background stays
+     full width (RSP-02). */
+  box-sizing: border-box;
+  padding-inline: max(0px, calc((100% - var(--size-content-max)) / 2));
 }
 
 .scroller {
@@ -28,4 +32,16 @@
 
 .deleteRow {
   padding: 0 var(--space-lg) var(--space-xl);
+}
+
+/* Destructive: the same red as the confirm button in its drawer, white
+   text at 6.9:1 on it whatever the gradient behind (LIV-V2). */
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  border: 0;
+  background: var(--color-bg-danger);
+  color: var(--color-text-on-danger);
+  font-weight: 600;
 }

@@ -70,12 +70,14 @@ export default function NumberField({
           aria-describedby={error ? errorId : undefined}
           onChange={(event) => onChange(event.target.value)}
         />
-        <button className={styles.step} type='button' aria-label={lessLabel} onClick={() => moveBy(-buttonStep)}>
-          −
-        </button>
-        <button className={styles.step} type='button' aria-label={moreLabel} onClick={() => moveBy(buttonStep)}>
-          +
-        </button>
+        <div className={styles.steps}>
+          <button className={styles.step} type='button' aria-label={lessLabel} onClick={() => moveBy(-buttonStep)}>
+            −
+          </button>
+          <button className={styles.step} type='button' aria-label={moreLabel} onClick={() => moveBy(buttonStep)}>
+            +
+          </button>
+        </div>
       </div>
     </div>
   );

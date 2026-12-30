@@ -5,6 +5,10 @@
   background: var(--color-bg-page);
   color: var(--color-text-default);
   font-family: Inter, system-ui, sans-serif;
+  /* Centre the content in a column on wide screens; the background stays
+     full width (RSP-02). */
+  box-sizing: border-box;
+  padding-inline: max(0px, calc((100% - var(--size-content-max)) / 2));
 }
 
 .header {
@@ -22,6 +26,15 @@
   font-size: 1.75rem;
   line-height: 1.2;
   font-weight: 600;
+}
+
+.loading {
+  margin: var(--space-md) 0 0;
+}
+
+/* Kept in the page when empty, so its text is announced when it arrives. */
+.loading:empty {
+  margin: 0;
 }
 
 .list {

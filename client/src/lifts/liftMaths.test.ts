@@ -182,11 +182,24 @@ describe("findCelebration (LIV-A2, LIV-A4, LIV-A5)", () => {
   });
 
   it("marks a new max with how far it went up", () => {
-    expect(findCelebration(records, 147.5, 5)).toEqual({ kind: "max", reps: 5, gain: 2.5 });
+    expect(findCelebration(records, 147.5, 5)).toEqual({ kind: "max", reps: 5, gains: [{ reps: 5, gain: 2.5 }] });
   });
 
   it("marks a first max at new reps without a gain", () => {
-    expect(findCelebration(records, 100, 8)).toEqual({ kind: "max", reps: 8, gain: null });
+    expect(findCelebration(records, 100, 8)).toEqual({ kind: "max", reps: 8, gains: [{ reps: 8, gain: null }] });
+  });
+
+  it("names the gain for every rep count it beats (LIV-M2)", () => {
+    const three = [...records, record("c", 140, 3, "2026-11-10")];
+    expect(findCelebration(three, 152.5, 5)).toEqual({
+      kind: "max",
+      reps: 5,
+      gains: [
+        { reps: 5, gain: 7.5 },
+        { reps: 3, gain: 7.5 },
+        { reps: 1, gain: 2.5 },
+      ],
+    });
   });
 
   it("gives an ordinary set nothing", () => {
@@ -195,20 +208,41 @@ describe("findCelebration (LIV-A2, LIV-A4, LIV-A5)", () => {
   });
 
   it("counts a heavier set at lower reps against higher reps (LIV-M2)", () => {
-    expect(findCelebration(records, 148, 3)).toEqual({ kind: "max", reps: 3, gain: 3 });
+    expect(findCelebration(records, 148, 3)).toEqual({ kind: "max", reps: 3, gains: [{ reps: 3, gain: 3 }] });
   });
 });
 
 describe("describeCelebration", () => {
   it("says how much a max went up", () => {
-    expect(describeCelebration({ kind: "max", reps: 5, gain: 2.5 })).toBe("Up 2.5 kg on your last best.");
+    expect(describeCelebration({ kind: "max", reps: 5, gains: [{ reps: 5, gain: 2.5 }] })).toBe("Up 2.5 kg on your last best.");
   });
 
   it("says a new lift is a starting point", () => {
     expect(describeCelebration({ kind: "new", reps: 5 })).toBe("This is your starting point.");
   });
 
+  it("gives each rep count its own gain", () => {
+    const gains = [
+      { reps: 5, gain: 32.5 },
+      { reps: 3, gain: 7.5 },
+      { reps: 1, gain: 2.5 },
+    ];
+    expect(describeCelebration({ kind: "max", reps: 5, gains })).toBe(
+      "Up 32.5 kg for 5 reps, 7.5 kg for 3 reps and 2.5 kg for 1 rep."
+    );
+  });
+
+  it("names first maxes apart from gains", () => {
+    const gains = [
+      { reps: 8, gain: null },
+      { reps: 5, gain: 2.5 },
+    ];
+    expect(describeCelebration({ kind: "max", reps: 8, gains })).toBe(
+      "Your first 8-rep max. Up 2.5 kg for 5 reps."
+    );
+  });
+
   it("names a first max at new reps", () => {
-    expect(describeCelebration({ kind: "max", reps: 8, gain: null })).toBe("Your first 8-rep max.");
+    expect(describeCelebration({ kind: "max", reps: 8, gains: [{ reps: 8, gain: null }] })).toBe("Your first 8-rep max.");
   });
 });

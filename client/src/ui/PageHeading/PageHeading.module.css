@@ -1,0 +1,4 @@
+/* Focus lands here only by script, never by Tab, so it needs no ring. */
+.heading {
+  outline: none;
+}
