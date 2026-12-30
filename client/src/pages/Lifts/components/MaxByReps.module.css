@@ -18,9 +18,13 @@
 
 .option {
   position: relative;
-  flex: 1 1 72px;
+  /* As wide as the weight needs, so "152.25 kg" stays on one line (LIV-W1).
+     Fewer tiles fit on a row instead. */
+  flex: 1 0 auto;
+  min-width: 72px;
   max-width: 112px;
   min-height: 64px;
+  padding: 0 var(--space-sm);
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
@@ -57,4 +61,8 @@
 .reps {
   font-size: 0.875rem;
   line-height: 20px;
+}
+
+.weight {
+  white-space: nowrap;
 }

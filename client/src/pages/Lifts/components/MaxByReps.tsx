@@ -40,7 +40,7 @@ export default function MaxByReps({
               <CelebrationRing kind={celebration.kind} />
             )}
             <span className={styles.reps}>{formatReps(reps)}</span>
-            <strong>{`${record.weight} kg`}</strong>
+            <strong className={styles.weight}>{`${record.weight} kg`}</strong>
           </label>
         ))}
       </div>

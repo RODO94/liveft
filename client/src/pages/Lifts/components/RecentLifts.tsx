@@ -49,7 +49,8 @@ export default function RecentLifts({
                   setIsDrawerOpen(true);
                 }}
               >
-                <span className={styles.date}>{date}</span>
+                {/* Day and month stay together if the date has to wrap. */}
+                <span className={styles.date}>{date.replace(" ", "\u00a0")}</span>
                 <span className={styles.weight}>{`${record.weight} kg`}</span>
                 <span className={styles.max}>{isMax ? "Max" : ""}</span>
                 <span className={styles.reps}>{reps}</span>

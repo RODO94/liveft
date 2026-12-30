@@ -25,24 +25,36 @@
 
 .date {
   flex: 1;
+  min-width: 0;
+  padding-right: var(--space-sm);
   color: var(--color-text-muted);
 }
 
+/* Weights, the max tag and reps never wrap (LIV-W1: "152.25 kg" is one
+   value). They grow past their usual width instead, and the date gives way:
+   on the narrowest phones it takes two lines. */
+.weight,
+.max,
+.reps {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .weight {
-  width: 72px;
+  min-width: 72px;
   text-align: right;
   font-weight: 600;
 }
 
 .max {
-  width: 48px;
+  width: 40px;
   text-align: right;
   font-size: 0.875rem;
   color: var(--color-text-accent);
 }
 
 .reps {
-  width: 64px;
+  min-width: 64px;
   text-align: right;
 }
 
