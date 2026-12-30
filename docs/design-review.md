@@ -39,31 +39,31 @@ Rule IDs refer to `docs/design-rules/`. Liveft's own rules are in `docs/design-r
 
 ## Then improve
 
-- [ ] **7. Show that something is happening on slow connections** (CORE-03, STA-02)
+- [x] **7. Show that something is happening on slow connections** (CORE-03, STA-02)
   - Now: with a 1.5 second delay, tapping a lift or "Log a lift" shows nothing until the page loads. "Who is lifting?" looks empty while it loads.
   - Where: `client/src/routes/lift.$liftId.tsx`, `log.tsx` (no `pendingComponent`, unlike `home.tsx`), `Who.tsx` (loading text is visually hidden)
 
-- [ ] **8. Say when a target date has passed**
+- [x] **8. Say when a target date has passed**
   - Now: a target dated 1 December 2026 still says "20 kg to go by 1 Dec 2026".
   - Where: `summariseTarget` in `client/src/pages/Home/summariseLifts.ts`, `TargetSection.tsx`
 
-- [ ] **9. Make the max message true for every rep count it names**
+- [x] **9. Make the max message true for every rep count it names**
   - Now: "New max for 1, 3 and 5 reps: 152.5 kg. Up 32.5 kg on your last best." The 32.5 kg is only right for 5 reps.
   - Where: `logRecord` in `liftStore.ts`, `describeCelebration` in `client/src/lifts/liftMaths.ts`
 
-- [ ] **10. Keep the scroll position when returning to all lifts** (NAV-13)
+- [x] **10. Keep the scroll position when returning to all lifts** (NAV-13)
   - Now: the browser's Back button returns to the top of the list.
 
-- [ ] **11. Move focus to the heading on each new page** (KEY-10)
+- [x] **11. Move focus to the heading on each new page** (KEY-10)
   - Now: the log steps do this. "Who is lifting?", all lifts and a lift's page do not.
   - Where: `StepHeading` in `client/src/pages/Log/components/StepLayout.tsx` already has the behaviour to reuse.
 
-- [ ] **12. Make "Delete {lift}" look different from "Set a target"** (LAY-11)
+- [x] **12. Make "Delete {lift}" look different from "Set a target"** (LAY-11)
   - Now: both are the same outlined button. Deleting a lift cannot be undone (LIV-L7).
   - Where: `client/src/pages/Lifts/Lifts.tsx`
   - Done when: it reads as a destructive action, keeps 4.5:1 contrast on the blue gradient, and does not rely on colour alone (CORE-02).
 
-- [ ] **13. Limit the content width on wide screens** (RSP-02)
+- [x] **13. Limit the content width on wide screens** (RSP-02)
   - Now: at 1280px, the slider, lists and buttons stretch right across.
 
 ## Later
