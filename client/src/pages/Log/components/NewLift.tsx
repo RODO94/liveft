@@ -9,7 +9,6 @@ import styles from "./NewLift.module.css";
 interface NewLiftProps {
   initialName: string;
   allLifts: Lift[];
-  direction: "over" | "back";
   onBack: () => void;
   onContinue: (name: string) => void;
   onPickMatch: (lift: Lift) => void;
@@ -21,7 +20,6 @@ interface NewLiftProps {
 export default function NewLift({
   initialName,
   allLifts,
-  direction,
   onBack,
   onContinue,
   onPickMatch,
@@ -47,7 +45,6 @@ export default function NewLift({
 
   return (
     <StepLayout
-      direction={direction}
       header={
         <>
           <BackButton label='Choose another lift' onClick={onBack} />

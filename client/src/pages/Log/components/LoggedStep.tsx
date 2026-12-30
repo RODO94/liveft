@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { formatReps } from "../../../lifts/liftMaths";
+import { describeCelebration, formatReps } from "../../../lifts/liftMaths";
+import CelebrationRing from "../../../ui/CelebrationRing/CelebrationRing";
 import { useLiftStore } from "../../../store/liftStore";
 import { cx } from "../../../ui/cx";
 import shared from "../../../ui/shared.module.css";
@@ -11,7 +12,6 @@ import styles from "./LoggedStep.module.css";
 interface LoggedStepProps {
   lift: LogLift;
   logged: LogResult;
-  direction: "over" | "back";
   onUndone: (isLiftRemoved: boolean) => void;
   onPickAnother: () => void;
   onLogAnother: () => void;
@@ -21,7 +21,6 @@ interface LoggedStepProps {
 export default function LoggedStep({
   lift,
   logged,
-  direction,
   onUndone,
   onPickAnother,
   onLogAnother,
@@ -45,7 +44,6 @@ export default function LoggedStep({
 
   return (
     <StepLayout
-      direction={direction}
       hasFooterBar={false}
       footer={
         <>
@@ -88,9 +86,17 @@ export default function LoggedStep({
           <path className={styles.tick} d='M17 29l8 8 15-17' />
         </svg>
         <StepHeading documentTitle={logged.title}>{logged.title}</StepHeading>
-        <p className={cx(shared.muted, styles.text)}>
-          {`${lift.name}, ${logged.weight} kg for ${formatReps(logged.reps)}`}
-        </p>
+        {/* LIV-A2, LIV-A4: gold for a new max, white for a new lift. An
+            ordinary set gets no ring at all (LIV-A5). */}
+        <div className={styles.result}>
+          <CelebrationRing kind={logged.celebration?.kind} />
+          <p className={cx(shared.muted, styles.text)}>
+            {`${lift.name}, ${logged.weight} kg for ${formatReps(logged.reps)}`}
+          </p>
+          {logged.celebration && (
+            <p className={styles.words}>{describeCelebration(logged.celebration)}</p>
+          )}
+        </div>
         <button
           type='button'
           className={cx(shared.button, shared.outlineButton, styles.undo)}

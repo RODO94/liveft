@@ -12,20 +12,18 @@ import styles from "./PickLift.module.css";
 
 interface PickLiftProps {
   rows: PickRow[];
-  direction: "over" | "back";
   onPick: (lift: Lift) => void;
   onNew: () => void;
 }
 
 // Step 1 (LIV-L1): which lift? One thing per screen.
-export default function PickLift({ rows, direction, onPick, onNew }: PickLiftProps) {
+export default function PickLift({ rows, onPick, onNew }: PickLiftProps) {
   const [query, setQuery] = useState("");
   const hasSearch = rows.length >= SEARCH_FROM_LIFT_COUNT; // LIV-L6
   const shown = filterPickRows(rows, query);
 
   return (
     <StepLayout
-      direction={direction}
       header={
         <>
           <BackToAllLifts />

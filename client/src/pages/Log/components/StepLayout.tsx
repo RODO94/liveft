@@ -65,7 +65,6 @@ export function StepHeading({
 }
 
 interface StepLayoutProps {
-  direction: "over" | "back";
   header?: ReactNode;
   footer?: ReactNode;
   hasFooterBar?: boolean;
@@ -73,14 +72,13 @@ interface StepLayoutProps {
 }
 
 export default function StepLayout({
-  direction,
   header,
   footer,
   hasFooterBar = true,
   children,
 }: StepLayoutProps) {
   return (
-    <div className={styles.step} data-direction={direction}>
+    <div className={styles.step}>
       <div className={styles.scroller}>
         {header && <header className={styles.header}>{header}</header>}
         {children}

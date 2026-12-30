@@ -1,5 +1,9 @@
 import { useState } from "react";
-import { describeMaxHint, formatReps } from "../../../lifts/liftMaths";
+import {
+  describeMaxHint,
+  findCelebration,
+  formatReps,
+} from "../../../lifts/liftMaths";
 import SetFields from "../../../lifts/SetFields/SetFields";
 import { useSetDraft } from "../../../lifts/SetFields/useSetDraft";
 import { useLiftStore } from "../../../store/liftStore";
@@ -17,7 +21,6 @@ interface SetStepProps {
   initialWeight: string;
   initialReps: string;
   cameFromNew: boolean;
-  direction: "over" | "back";
   onBack: () => void;
   onLogged: (logged: LogResult) => void;
 }
@@ -29,7 +32,6 @@ export default function SetStep({
   initialWeight,
   initialReps,
   cameFromNew,
-  direction,
   onBack,
   onLogged,
 }: SetStepProps) {
@@ -69,12 +71,17 @@ export default function SetStep({
       : hint.isNewMax
         ? `New ${valid.reps}-rep max`
         : "Set logged";
-    onLogged({ ...valid, recordId, isNewLift: lift.isNew, title });
+    onLogged({
+      ...valid,
+      recordId,
+      isNewLift: lift.isNew,
+      celebration: findCelebration(records, valid.weight, valid.reps),
+      title,
+    });
   };
 
   return (
     <StepLayout
-      direction={direction}
       header={
         <>
           <BackButton

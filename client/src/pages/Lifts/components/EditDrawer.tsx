@@ -23,8 +23,23 @@ export default function EditDrawer({
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
-    if (!open && dialog.open) dialog.close();
+    if (open && !dialog.open) {
+      dialog.removeAttribute("data-closing");
+      dialog.showModal();
+    }
+    if (!open && dialog.open) {
+      // Play the closing animation, then close for real. The parent has
+      // already moved on; nothing waits for this (MOT-02).
+      dialog.setAttribute("data-closing", "true");
+      Promise.allSettled(
+        dialog.getAnimations().map((animation) => animation.finished)
+      ).then(() => {
+        if (dialog.getAttribute("data-closing") === "true") {
+          dialog.removeAttribute("data-closing");
+          dialog.close();
+        }
+      });
+    }
   }, [open]);
 
   return (
@@ -32,6 +47,11 @@ export default function EditDrawer({
       className={styles.sheet}
       ref={dialogRef}
       aria-labelledby={titleId}
+      onCancel={(event) => {
+        // Escape: let the closing animation play instead of vanishing.
+        event.preventDefault();
+        onClose();
+      }}
       onClose={() => {
         onClose();
         onExited?.();

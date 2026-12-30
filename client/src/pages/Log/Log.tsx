@@ -3,6 +3,7 @@ import { newestFirst } from "../../lifts/liftMaths";
 import { useLiftStore } from "../../store/liftStore";
 import { Lift } from "../../types/lifts";
 import { cx } from "../../ui/cx";
+import { startPageTransition } from "../../ui/pageTransition";
 import shared from "../../ui/shared.module.css";
 import LoggedStep from "./components/LoggedStep";
 import NewLift from "./components/NewLift";
@@ -32,7 +33,6 @@ const existingLift = (lift: Lift): LogLift => ({ ...lift, isNew: false });
 export default function Log() {
   const { allLifts, usersLifts, hasLoadFailed, loadLogPage } = useLiftStore();
   const [step, setStep] = useState<Step>({ name: "pick" });
-  const [direction, setDirection] = useState<"over" | "back">("over");
   const [isRetrying, setIsRetrying] = useState(false);
 
   const rows = useMemo(
@@ -40,10 +40,11 @@ export default function Log() {
     [allLifts, usersLifts]
   );
 
-  const goTo = (next: Step, nextDirection: "over" | "back" = "over") => {
-    setDirection(nextDirection);
-    setStep(next);
-  };
+  // LIV-A1: each step slides in over the last; going back slides it away.
+  const goTo = (next: Step, nextDirection: "over" | "back" = "over") =>
+    startPageTransition(nextDirection === "back" ? "back" : "forward", () =>
+      setStep(next)
+    );
 
   const recordsFor = (liftId: string) =>
     newestFirst(usersLifts.filter((record) => record.liftId === liftId));
@@ -67,7 +68,7 @@ export default function Log() {
     return (
       <div className={styles.page} data-theme='red' data-surface='gradient'>
         <StepLayout
-          direction='over'
+          
           header={
             <>
               <BackToAllLifts />
@@ -103,7 +104,6 @@ export default function Log() {
       {step.name === "pick" && (
         <PickLift
           rows={rows}
-          direction={direction}
           onPick={(lift) => openSet(existingLift(lift), false)}
           onNew={() => goTo({ name: "new", typedName: "" })}
         />
@@ -112,7 +112,6 @@ export default function Log() {
         <NewLift
           initialName={step.typedName}
           allLifts={allLifts}
-          direction={direction}
           onBack={() => goTo({ name: "pick" }, "back")}
           onContinue={(name) =>
             openSet({ id: crypto.randomUUID(), name, isNew: true }, true)
@@ -128,7 +127,6 @@ export default function Log() {
           initialWeight={step.weight}
           initialReps={step.reps}
           cameFromNew={step.cameFromNew}
-          direction={direction}
           onBack={() =>
             step.cameFromNew
               ? goTo({ name: "new", typedName: step.lift.name }, "back")
@@ -143,7 +141,6 @@ export default function Log() {
         <LoggedStep
           lift={step.lift}
           logged={step.logged}
-          direction={direction}
           onPickAnother={() => goTo({ name: "pick" }, "back")}
           onLogAnother={() => openSet(step.lift, false, "back")}
           // Undo on a new lift's first set removes the lift too, so go back to

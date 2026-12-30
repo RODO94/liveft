@@ -13,7 +13,9 @@ import {
   getAllLifts,
 } from "../requests/lifts";
 import {
+  Celebration,
   findBeatenMaxes,
+  findCelebration,
   formatBeatenReps,
   formatReps,
 } from "../lifts/liftMaths";
@@ -42,6 +44,9 @@ interface LiftState {
   hasTargetLoadFailed: boolean;
   // A short confirmation such as "Target saved", shown until dismissed (CORE-03).
   notice: string;
+  // Set when the logged set was a new max or a new lift (LIV-A2 to LIV-A4). It
+  // lives and goes with the notice, so closing the notice clears both.
+  celebration: Celebration | null;
   // Targets for every lift on the all lifts page, keyed by lift id (LIV-T1).
   targetsByLiftId: Record<string, UserLiftTarget>;
   hasTargetsLoadFailed: boolean;
@@ -88,6 +93,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
   currentTarget: null,
   hasTargetLoadFailed: false,
   notice: "",
+  celebration: null,
   targetsByLiftId: {},
   hasTargetsLoadFailed: false,
   allLifts: [],
@@ -129,7 +135,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     if (get().currentLift?.id !== liftId) {
       set({ currentLift: null, recordsForOneLift: [], currentTarget: null });
     }
-    set({ hasLoadFailed: false, hasTargetLoadFailed: false, notice: "" });
+    set({ hasLoadFailed: false, hasTargetLoadFailed: false, notice: "", celebration: null });
 
     const [haveRecords, haveLift, targetResponse] = await Promise.all([
       get().fetchUsersLifts(),
@@ -155,7 +161,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
   // fail to load leave a labelled gap instead of failing the page.
   loadHomePage: async () => {
     const userId = window.sessionStorage.getItem("userId");
-    set({ hasLoadFailed: false, hasTargetsLoadFailed: false, notice: "" });
+    set({ hasLoadFailed: false, hasTargetsLoadFailed: false, notice: "", celebration: null });
 
     const haveRecords = await get().fetchUsersLifts();
     if (!haveRecords || !userId) {
@@ -178,7 +184,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
   },
   // Loads what the log screens need: the user's records and the shared list.
   loadLogPage: async () => {
-    set({ hasLoadFailed: false, notice: "" });
+    set({ hasLoadFailed: false, notice: "", celebration: null });
     const [haveRecords, response] = await Promise.all([
       get().fetchUsersLifts(),
       getAllLifts(),
@@ -208,6 +214,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     set({
       deletedRecord: null,
       hasRestoreFailed: false,
+      celebration: findCelebration(existing, weight, reps),
       notice: beaten.length
         ? `New max for ${formatBeatenReps(beaten)}: ${weight} kg`
         : `${weight} kg for ${formatReps(reps)} logged`,
@@ -233,6 +240,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       deletedRecord: null,
       hasRestoreFailed: false,
       notice: `${lift.name} added`,
+      celebration: null,
     });
     await get().refreshStore(lift.id);
     return response.data.id;
@@ -262,7 +270,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       console.error(response.error);
       return false;
     }
-    set({ deletedRecord: null, hasRestoreFailed: false, notice: "Changes saved" });
+    set({ deletedRecord: null, hasRestoreFailed: false, notice: "Changes saved", celebration: null });
     await get().refreshStore(record.liftId);
     return true;
   },
@@ -304,6 +312,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       deletedRecord: null,
       hasRestoreFailed: false,
       notice: "Target saved",
+      celebration: null,
     });
     return true;
   },
@@ -318,7 +327,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       console.error(response.error);
       return false;
     }
-    set({ deletedRecord: record, hasRestoreFailed: false, notice: "" });
+    set({ deletedRecord: record, hasRestoreFailed: false, notice: "", celebration: null });
     await get().refreshStore(record.liftId);
     return true;
   },
@@ -340,10 +349,15 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       set({ hasRestoreFailed: true });
       return;
     }
-    set({ deletedRecord: null, hasRestoreFailed: false, notice: `${deletedRecord.liftName} restored` });
+    set({ deletedRecord: null, hasRestoreFailed: false, notice: `${deletedRecord.liftName} restored`, celebration: null });
     await refreshStore(liftId);
   },
   // Clears the message bar and makes any deletion final.
   dismissNotice: () =>
-    set({ deletedRecord: null, hasRestoreFailed: false, notice: "" }),
+    set({
+      deletedRecord: null,
+      hasRestoreFailed: false,
+      notice: "",
+      celebration: null,
+    }),
 }));

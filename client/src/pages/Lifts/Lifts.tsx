@@ -39,6 +39,7 @@ export default function Lifts() {
     hasTargetLoadFailed,
     hasLoadFailed,
     dismissNotice,
+    celebration,
   } = useLiftStore();
 
   // Undo belongs to this page; leaving it makes the deletion final.
@@ -100,6 +101,7 @@ export default function Lifts() {
                   repMaxes={repMaxes}
                   selectedReps={selectedMax.reps}
                   onSelect={setPickedReps}
+                  celebration={celebration}
                 />
                 <WeightToLift
                   reps={selectedMax.reps}

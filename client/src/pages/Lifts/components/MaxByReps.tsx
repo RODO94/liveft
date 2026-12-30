@@ -1,4 +1,5 @@
-import { formatReps, RepMax } from "../../../lifts/liftMaths";
+import { Celebration, formatReps, RepMax } from "../../../lifts/liftMaths";
+import CelebrationRing from "../../../ui/CelebrationRing/CelebrationRing";
 import shared from "../../../ui/shared.module.css";
 import styles from "./MaxByReps.module.css";
 
@@ -6,6 +7,7 @@ interface MaxByRepsProps {
   repMaxes: RepMax[];
   selectedReps: number;
   onSelect: (reps: number) => void;
+  celebration: Celebration | null; // LIV-A3: the ring goes on that rep count
 }
 
 // One max per number of reps (LIV-M1). Native radios, so arrow keys work.
@@ -13,6 +15,7 @@ export default function MaxByReps({
   repMaxes,
   selectedReps,
   onSelect,
+  celebration,
 }: MaxByRepsProps) {
   return (
     <fieldset className={styles.fieldset}>
@@ -33,6 +36,9 @@ export default function MaxByReps({
               checked={reps === selectedReps}
               onChange={() => onSelect(reps)}
             />
+            {celebration?.reps === reps && (
+              <CelebrationRing kind={celebration.kind} />
+            )}
             <span className={styles.reps}>{formatReps(reps)}</span>
             <strong>{`${record.weight} kg`}</strong>
           </label>

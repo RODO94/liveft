@@ -25,3 +25,35 @@ a:focus-visible {
   outline: 3px solid var(--color-border-focus);
   outline-offset: 2px;
 }
+
+/* Press and hover feedback for everything you can tap (MOT-14, MOT-18). */
+button,
+a {
+  transition:
+    transform var(--duration-fast) var(--ease-gentle),
+    background-color var(--duration-hover) var(--ease-gentle),
+    border-color var(--duration-hover) var(--ease-gentle),
+    color var(--duration-hover) var(--ease-gentle),
+    box-shadow var(--duration-hover) var(--ease-gentle);
+}
+
+button:active:not(:disabled),
+a:active {
+  transform: scale(0.97);
+}
+
+/* Hover only where the device can hover; touch has no hover state. */
+@media (hover: hover) {
+  button:not(:disabled):hover,
+  a:hover,
+  label:has(input:not(:disabled)):hover {
+    box-shadow: 0 0 0 3px var(--color-hover-ring);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled),
+  a:active {
+    transform: none;
+  }
+}

@@ -15,7 +15,8 @@
 .weight {
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.4);
-  animation: pulse 1.4s ease-in-out infinite;
+  /* No token for a 1.4 s loop; the ease is the shared one (MOT-13). */
+  animation: pulse 1.4s var(--ease-gentle) infinite;
   animation-delay: var(--delay);
 }
 

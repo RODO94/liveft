@@ -4,7 +4,7 @@
 }
 
 .tick {
-  animation: draw var(--duration-panel) var(--ease-out) 120ms backwards;
+  animation: draw var(--duration-panel) var(--ease-gentle) var(--duration-fast) backwards;
 }
 
 @keyframes draw {
@@ -24,9 +24,21 @@
   }
 }
 
+.result {
+  position: relative;
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+}
+
 .text {
-  margin: var(--space-sm) 0 0;
+  margin: 0;
   font-size: 1.125rem;
+}
+
+.words {
+  margin: var(--space-xs) 0 0;
+  font-weight: 600;
 }
 
 .undo {

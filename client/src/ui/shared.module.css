@@ -72,3 +72,10 @@
   box-sizing: border-box;
   text-decoration: none;
 }
+
+/* A brighter border on hover, only where there is a hover (MOT-18). */
+@media (hover: hover) {
+  .outlineButton:not(:disabled):hover {
+    border-color: var(--color-text-default);
+  }
+}

@@ -1,0 +1,50 @@
+/*
+  Page changes (LIV-A1, MOT-17): the old page stays put while the new one
+  slides in 16px and fades over it. Going back, the top page slides away to
+  show the one beneath. Only transform and opacity move (MOT-05).
+  Routes and the steps inside /log both use the browser's view transitions.
+  Without support, or with reduced motion (distance 0), the page just fades.
+*/
+::view-transition-group(root) {
+  animation-duration: var(--duration-page);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation-timing-function: var(--ease-gentle);
+}
+
+/* Forward: the old page does not fade, so there is never a blank frame. */
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: page-in var(--duration-page) var(--ease-gentle) both;
+}
+
+/* Back: the new (lower) page is already there, the old one leaves on top. */
+:root:active-view-transition-type(back)::view-transition-old(root) {
+  z-index: 2;
+  animation: page-out var(--duration-page-out) var(--ease-gentle) both;
+}
+
+:root:active-view-transition-type(back)::view-transition-new(root) {
+  z-index: 1;
+  animation: none;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateX(var(--distance-page));
+  }
+}
+
+@keyframes page-out {
+  to {
+    opacity: 0;
+    transform: translateX(var(--distance-page));
+  }
+}

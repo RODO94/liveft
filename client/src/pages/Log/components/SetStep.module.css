@@ -24,8 +24,8 @@
   color: var(--color-text-default);
   font-weight: 500;
   transition:
-    background-color var(--duration-fast) var(--ease-out),
-    color var(--duration-fast) var(--ease-out);
+    background-color var(--duration-hover) var(--ease-gentle),
+    color var(--duration-hover) var(--ease-gentle);
 }
 
 .hint[data-new-max="true"] {

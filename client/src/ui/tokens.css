@@ -41,6 +41,9 @@
   --color-border-input: var(--blue-500);
   --color-border-focus: var(--yellow-400);
   --color-border-danger: var(--danger-700);
+  --color-celebrate-max: var(--yellow-400);
+  --color-celebrate-new: var(--neutral-0);
+  --color-hover-ring: rgba(255, 255, 255, 0.2);
   --color-scrim: rgba(5, 9, 24, 0.72);
 
   --space-xs: 4px;
@@ -49,6 +52,20 @@
   --space-lg: 24px;
   --space-xl: 32px;
   --space-2xl: 48px;
+  /* Motion (LIV-A1 to LIV-A5, MOT-09). Durations from the overrides table. */
+  --duration-fast: 120ms; /* press */
+  --duration-hover: 200ms;
+  --duration-panel: 320ms;
+  --duration-panel-out: 240ms;
+  --duration-page: 480ms;
+  --duration-page-out: 360ms;
+  --duration-celebrate: 900ms;
+  --delay-celebrate: 320ms; /* celebrate starts after this */
+  --ease-gentle: cubic-bezier(0.4, 0, 0.2, 1);
+  /* How far things move. Reduced motion sets both to 0, which leaves a fade. */
+  --distance-page: 16px;
+  --distance-sheet: 100%;
+
   --radius-md: 8px;
   --radius-lg: 16px;
 }
@@ -66,4 +83,11 @@
 [data-surface="gradient"] {
   --color-text-error: var(--yellow-100);
   --color-border-danger: var(--yellow-400);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --distance-page: 0px;
+    --distance-sheet: 0%;
+  }
 }

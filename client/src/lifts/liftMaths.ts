@@ -149,3 +149,34 @@ export const describeMaxHint = (
     isNewMax: false,
   };
 };
+
+// A set worth marking (LIV-A2, LIV-A4). An ordinary set is `null`, so it gets
+// no border at all and gold keeps its meaning (LIV-A5).
+export type Celebration =
+  | { kind: "max"; reps: number; gain: number | null } // gain: kg over the last best
+  | { kind: "new"; reps: number }; // the first set of a new lift
+
+export const findCelebration = (
+  records: LiftRecord[],
+  weight: number,
+  reps: number
+): Celebration | null => {
+  if (records.length === 0) return { kind: "new", reps };
+  const best = Math.max(
+    0,
+    ...records
+      .filter((record) => (record.reps ?? 0) >= reps)
+      .map((record) => record.weight)
+  );
+  if (!(weight > best)) return null;
+  return { kind: "max", reps, gain: best ? roundToQuarterKg(weight - best) : null };
+};
+
+// The words that go with the border, so the celebration does not rely on
+// motion or colour alone (MOT-19, CORE-02).
+export const describeCelebration = (celebration: Celebration): string => {
+  if (celebration.kind === "new") return "This is your starting point.";
+  return celebration.gain === null
+    ? `Your first ${celebration.reps}-rep max.`
+    : `Up ${celebration.gain} kg on your last best.`;
+};

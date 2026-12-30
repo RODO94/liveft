@@ -16,12 +16,28 @@
   overflow-y: auto;
 }
 
+/* Opens at duration-panel and closes at duration-panel-out. With reduced
+   motion the distance is 0, so both are a fade. */
 .sheet[open] {
-  animation: rise 240ms cubic-bezier(0.2, 0, 0, 1);
+  animation: rise var(--duration-panel) var(--ease-gentle);
 }
 
-.sheet::backdrop {
+.sheet[open]::backdrop {
   background: var(--color-scrim);
+  animation: dim var(--duration-panel) var(--ease-gentle);
+}
+
+.sheet[data-closing="true"] {
+  pointer-events: none;
+  animation: sink var(--duration-panel-out) var(--ease-gentle) forwards;
+}
+
+.sheet[data-closing="true"]::backdrop {
+  animation: clear var(--duration-panel-out) var(--ease-gentle) forwards;
+}
+
+.sheet {
+  --color-hover-ring: rgba(52, 84, 190, 0.2);
 }
 
 .sheet button:focus-visible,
@@ -31,13 +47,27 @@
 
 @keyframes rise {
   from {
-    transform: translateY(100%);
+    opacity: 0;
+    transform: translateY(var(--distance-sheet));
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .sheet[open] {
-    animation: none;
+@keyframes sink {
+  to {
+    opacity: 0;
+    transform: translateY(var(--distance-sheet));
+  }
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes clear {
+  to {
+    opacity: 0;
   }
 }
 

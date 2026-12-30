@@ -13,6 +13,8 @@
   font-weight: 500;
 }
 
-.switch:hover {
-  color: var(--color-text-default);
+@media (hover: hover) {
+  .switch:hover {
+    color: var(--color-text-default);
+  }
 }

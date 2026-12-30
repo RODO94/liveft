@@ -1,5 +1,7 @@
 import { useLiftStore } from "../../../store/liftStore";
+import { describeCelebration } from "../../../lifts/liftMaths";
 import { cx } from "../../../ui/cx";
+import CelebrationRing from "../../../ui/CelebrationRing/CelebrationRing";
 import styles from "./LiftNotice.module.css";
 
 // The status container is always rendered, and only its contents change,
@@ -10,6 +12,7 @@ export default function LiftNotice() {
     deletedRecord,
     hasRestoreFailed,
     notice,
+    celebration,
     restoreDeletedRecord,
     dismissNotice,
   } = useLiftStore();
@@ -31,7 +34,13 @@ export default function LiftNotice() {
     >
       {message && (
         <div className={styles.bar}>
-          <span>{message}</span>
+          {!deletedRecord && <CelebrationRing kind={celebration?.kind} />}
+          <span>
+            {message}
+            {!deletedRecord && celebration && (
+              <span className={styles.words}>{describeCelebration(celebration)}</span>
+            )}
+          </span>
           {deletedRecord ? (
             <button
               type='button'
