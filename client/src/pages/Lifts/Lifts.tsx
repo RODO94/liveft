@@ -140,11 +140,26 @@ export default function Lifts() {
         )}
         {currentLift && !hasLoadFailed && (
           <div className={styles.deleteRow}>
+            {/* LAY-11, LIV-L7: red fill and a bin, so it cannot be mistaken
+                for "Set a target" even in greyscale (CORE-02). */}
             <button
               type='button'
-              className={cx(shared.button, shared.outlineButton)}
+              className={cx(shared.button, styles.deleteButton)}
               onClick={() => setIsDeleteOpen(true)}
             >
+              <svg
+                aria-hidden='true'
+                width='20'
+                height='20'
+                viewBox='0 0 20 20'
+                fill='none'
+                stroke='currentColor'
+                strokeWidth='2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              >
+                <path d='M3 5h14M8 5V3h4v2M5 5l1 12h8l1-12M8.5 8.5v5.5M11.5 8.5v5.5' />
+              </svg>
               {`Delete ${liftName.toLowerCase()}`}
             </button>
           </div>
