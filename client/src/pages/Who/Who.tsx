@@ -15,6 +15,8 @@ export default function Who() {
   const navigate = useNavigate();
   const [people, setPeople] = useState<People>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  // LIV-03: the status container is in the page first, then its text arrives.
+  const [loadingMessage, setLoadingMessage] = useState("");
 
   useEffect(() => {
     document.title = "Who is lifting? – Liveft";
@@ -22,8 +24,10 @@ export default function Who() {
 
   useEffect(() => {
     let isCurrent = true;
+    setLoadingMessage("Loading people");
     getUsers().then((response) => {
       if (!isCurrent) return;
+      setLoadingMessage("");
       if (response.success) setPeople({ status: "loaded", users: response.data });
       else {
         console.error(response.error);
@@ -48,7 +52,7 @@ export default function Who() {
       <main className={styles.main}>
         <h1 className={styles.title}>Who is lifting?</h1>
         <div role='status' className={shared.visuallyHidden}>
-          {people.status === "loading" ? "Loading people" : ""}
+          {people.status === "loading" ? loadingMessage : ""}
         </div>
         {people.status === "loaded" && (
           <ul className={styles.list}>

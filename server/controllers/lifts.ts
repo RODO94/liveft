@@ -1,6 +1,7 @@
 import { RequestHandler } from "express";
 import { prisma } from "../database.js";
 import { z } from "zod";
+import { Prisma } from "../generated/prisma/client.js";
 import { liftSchema } from "../types/lifts.js";
 import { CreateReponse } from "../types/utils.js";
 import { UUID } from "crypto";
@@ -33,7 +34,8 @@ export const addNewLift: RequestHandler = async (req, res) => {
 
 const newRecordSchema = z.object({
   weight: z.number().positive(),
-  reps: z.number().int().positive().optional(),
+  // Reps are required when logging (LIV-M4).
+  reps: z.number().int().positive(),
   date: z.string(),
   isMax: z.boolean(),
 });
@@ -84,16 +86,23 @@ class LiftInUseError extends Error {}
 export const deleteLift: RequestHandler = async (req, res) => {
   try {
     const liftId = z.string().parse(req.params.liftId);
-    await prisma.$transaction(async (transaction) => {
-      const recordCount = await transaction.liftRecords.count({
-        where: { lift_id: liftId },
-      });
-      if (recordCount > 0) throw new LiftInUseError();
-      await transaction.lifts.delete({ where: { id: liftId } });
-    });
+    // Serializable, so a set logged by someone else between the count and the
+    // delete cannot be cascade-deleted with the lift.
+    await prisma.$transaction(
+      async (transaction) => {
+        const recordCount = await transaction.liftRecords.count({
+          where: { lift_id: liftId },
+        });
+        if (recordCount > 0) throw new LiftInUseError();
+        await transaction.lifts.delete({ where: { id: liftId } });
+      },
+      { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }
+    );
     res.status(200).send({ message: "Lift deleted successfully", id: liftId });
   } catch (error) {
-    if (error instanceof LiftInUseError) {
+    const isSerializationFailure =
+      error instanceof Error && "code" in error && error.code === "P2034";
+    if (error instanceof LiftInUseError || isSerializationFailure) {
       res.status(409).send("The lift still has records");
     } else if (error instanceof z.ZodError) {
       res.status(400).send(error.message);

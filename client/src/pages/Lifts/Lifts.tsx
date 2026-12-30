@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useLiftStore } from "../../store/liftStore";
 import LiftHeader from "./components/LiftHeader";
@@ -24,7 +24,6 @@ import shared from "../../ui/shared.module.css";
 import styles from "./Lifts.module.css";
 
 export default function Lifts() {
-  const navigate = useNavigate();
   const { liftId } = useParams({ from: "/lift/$liftId" });
   const [isLogOpen, setIsLogOpen] = useState(false);
   const [logSession, setLogSession] = useState<SetDrawerSession | null>(null);
@@ -40,13 +39,9 @@ export default function Lifts() {
     hasLoadFailed,
     dismissNotice,
   } = useLiftStore();
-  const userId = window.sessionStorage.getItem("userId");
 
   // Undo belongs to this page; leaving it makes the deletion final.
   useEffect(() => dismissNotice, [dismissNotice]);
-  useEffect(() => {
-    if (!userId) navigate({ to: "/" });
-  }, [userId, navigate]);
 
   const records = useMemo(
     () => newestFirst(recordsForOneLift),
