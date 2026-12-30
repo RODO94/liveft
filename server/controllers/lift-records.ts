@@ -37,10 +37,8 @@ export const getUserRecords: RequestHandler = async (req, res) => {
       };
     });
 
-    liftRecordWithLiftInformation
-      .array()
-      .nonempty("No records can be found for this user")
-      .parse(mappedFieldNames);
+    // No records is a valid answer: it is the empty state, not an error.
+    liftRecordWithLiftInformation.array().parse(mappedFieldNames);
 
     res.status(200).send(mappedFieldNames);
   } catch (error) {

@@ -13,10 +13,7 @@ import LiftModalActions from "../../../../../ui/components/LiftModal/LiftModalAc
 import LiftAutocomplete from "../../../../Home/components/AddLiftModal/LiftInput/LiftAutocomplete";
 import { LiftInformationState } from "../../../../Home/components/AddLiftModal/AddLiftModal";
 import TextInput from "../../../../../ui/components/TextInput";
-import {
-  deleteLiftRecord,
-  updateLiftRecord,
-} from "../../../../../requests/liftRecords";
+import { updateLiftRecord } from "../../../../../requests/liftRecords";
 import { useLiftStore } from "../../../../../store/liftStore";
 
 type BaseLiftCard = {
@@ -44,20 +41,12 @@ function LiftCard({
   const daysOfWeek = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
   const handleOpenDialog = () => !openDialog && setOpenDialog(true);
-  const { refreshStore } = useLiftStore.getState();
+  const { refreshStore, deleteRecord } = useLiftStore.getState();
 
   const handleDelete = async () => {
-    if (!lift?.id) return;
-    const response = await deleteLiftRecord(lift?.id);
-
-    if (response.success) {
-      console.info("Lift deleted successfully");
-      await refreshStore(activeLift.id);
-      setOpenDialog(false);
-    }
-    if (!response.success) {
-      console.error(response.error);
-    }
+    if (!lift) return;
+    const isDeleted = await deleteRecord(lift);
+    if (isDeleted) setOpenDialog(false);
   };
 
   const handleUpdate = async () => {

@@ -30,15 +30,22 @@ export default function AddLiftModal({
   open,
   handleClose,
   lifts,
+  initialLift,
 }: {
   open: boolean;
   handleClose: SetStateFunction<boolean>;
   lifts: LiftRecord[] | null;
+  initialLift?: Lift;
 }) {
-  const [liftInformation, setLiftInformation] =
-    useState<LiftInformationState>(emptyLiftInformation);
+  const startingLiftInformation: LiftInformationState = {
+    ...emptyLiftInformation,
+    ...initialLift,
+  };
+  const [liftInformation, setLiftInformation] = useState<LiftInformationState>(
+    startingLiftInformation
+  );
 
-  const { fetchUsersLifts } = useLiftStore();
+  const { refreshStore } = useLiftStore();
 
   const userId = window.sessionStorage.getItem("userId");
 
@@ -67,12 +74,13 @@ export default function AddLiftModal({
       };
 
     await addNewLiftRecord(userId, liftId, newLiftToAdd);
-    await fetchUsersLifts();
+    // Refreshes the lift page's records too, so its empty state clears.
+    await refreshStore(liftId);
     resetAndCloseDialog();
   };
 
   const resetAndCloseDialog = () => {
-    setLiftInformation(emptyLiftInformation);
+    setLiftInformation(startingLiftInformation);
     handleClose(false);
   };
 
