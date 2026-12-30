@@ -7,10 +7,10 @@ export interface PickRow {
   last: string;
 }
 
-// Every lift in the shared list. The user's own come first, most recent set
+// The person's own lifts. Those they have logged come first, most recent set
 // first, then lifts they have not logged yet, by name.
 export const buildPickRows = (
-  allLifts: Lift[],
+  ownLifts: Lift[],
   usersLifts: LiftRecord[]
 ): PickRow[] => {
   const latestByLift = new Map<string, LiftRecord>();
@@ -27,14 +27,14 @@ export const buildPickRows = (
     return { lift, last: `Last: ${sets}, ${dayjs(latest.date).format("D MMM")}` };
   };
 
-  const logged = allLifts
+  const logged = ownLifts
     .filter((lift) => latestByLift.has(lift.id))
     .sort(
       (a, b) =>
         dayjs(latestByLift.get(b.id)!.date).valueOf() -
         dayjs(latestByLift.get(a.id)!.date).valueOf()
     );
-  const unlogged = allLifts
+  const unlogged = ownLifts
     .filter((lift) => !latestByLift.has(lift.id))
     .sort((a, b) => a.name.localeCompare(b.name));
   return [...logged, ...unlogged].map(describe);

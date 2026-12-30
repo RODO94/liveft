@@ -31,10 +31,12 @@ Most use is one-handed on a phone. Keep the main action fixed at the bottom of t
 
 - **LIV-L1 SHOULD** Ask one thing per screen: which lift, then weight and reps, then confirmation.
 - **LIV-L2 SHOULD** Fill in the last set for that lift, and offer "Log another set" afterwards.
-- **LIV-L3 MUST** Check a new name against every lift in the shared list, ignoring case. Offer the match instead.
+- **LIV-L3 MUST** Check a new name against your own lifts, ignoring case. Offer the match instead. Lifts belong to one person, so another person's lift with the same name is not a match.
 - **LIV-L4 MUST** Save a new lift only with its first set.
-- **LIV-L5 MUST** Offer Undo after logging or deleting.
+- **LIV-L5 MUST** Offer Undo after logging or deleting. One exception, approved by the owner: deleting a whole lift (LIV-L7).
 - **LIV-L6 SHOULD** Add a search box to "Which lift?" at 8 or more lifts.
+- **LIV-L7 MUST** Deleting a whole lift asks first and offers no Undo. Reason: it removes every set and the target with it, and restoring all of that is more than Undo can do safely. The dialog says exactly what is lost, with real counts, and that it cannot be undone (MSG-04): "Delete squat? Its 3 sets and your target will be deleted. You cannot undo this." Leave out the target when there is none. Focus starts on Cancel (DLG-11) and the confirm button reads "Delete squat" (DLG-04). On success go to all lifts with a notice. On failure keep the dialog open and say what failed.
+- **LIV-L8 MUST** Lifts belong to one person. A person sees, logs to and deletes only their own lifts.
 
 ## Look
 

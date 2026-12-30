@@ -6,6 +6,7 @@ import shared from "../../ui/shared.module.css";
 import HomeEmpty from "./components/HomeEmpty";
 import HomeFailed from "./components/HomeFailed";
 import HomeHeader from "./components/HomeHeader";
+import HomeNotice from "./components/HomeNotice";
 import styles from "./components/HomePage.module.css";
 import LiftList from "./components/LiftList";
 import TargetList from "./components/TargetList";
@@ -44,6 +45,7 @@ export const Home = () => {
           )}
         </main>
       </div>
+      <HomeNotice />
       {!hasLoadFailed && (
         <div className={styles.footer}>
           <Link

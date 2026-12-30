@@ -9,8 +9,9 @@ import {
 } from "../requests/liftRecords";
 import {
   addNewLiftWithRecord,
-  deleteLift,
-  getAllLifts,
+  deleteLiftIfUnused,
+  deleteLiftWithEverything,
+  getUserLifts,
 } from "../requests/lifts";
 import {
   Celebration,
@@ -50,8 +51,11 @@ interface LiftState {
   // Targets for every lift on the all lifts page, keyed by lift id (LIV-T1).
   targetsByLiftId: Record<string, UserLiftTarget>;
   hasTargetsLoadFailed: boolean;
-  // Every lift in the shared list, for choosing a lift to log (LIV-L3).
-  allLifts: Lift[];
+  // A message for the all lifts page, such as "Squat deleted". Kept apart
+  // from `notice`, which the lift page clears as it closes.
+  homeNotice: string;
+  // The current person's own lifts, for choosing a lift to log (LIV-L3).
+  ownLifts: Lift[];
   fetchUsersLifts: () => Promise<boolean>;
   fetchRecordsForOneLift: (liftId: string) => Promise<void>;
   fetchCurrentLift: (liftId: string) => Promise<boolean>;
@@ -80,7 +84,10 @@ interface LiftState {
   ) => Promise<boolean>;
   deleteRecord: (record: LiftRecord) => Promise<boolean>;
   restoreDeletedRecord: () => Promise<void>;
+  // Deletes the lift with all its sets and its target. It cannot be undone.
+  deleteOwnLift: (lift: Lift) => Promise<boolean>;
   dismissNotice: () => void;
+  dismissHomeNotice: () => void;
 }
 
 export const useLiftStore = create<LiftState>()((set, get) => ({
@@ -96,7 +103,8 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
   celebration: null,
   targetsByLiftId: {},
   hasTargetsLoadFailed: false,
-  allLifts: [],
+  homeNotice: "",
+  ownLifts: [],
 
   fetchUsersLifts: async () => {
     try {
@@ -119,7 +127,9 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     set({ recordsForOneLift });
   },
   fetchCurrentLift: async (liftId: string) => {
-    const response = await getAllLifts();
+    const userId = window.sessionStorage.getItem("userId");
+    if (!userId) return false;
+    const response = await getUserLifts(userId);
     if (!response.success) {
       console.error("Error fetching lift:", response.error);
       return false;
@@ -182,14 +192,19 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       ),
     });
   },
-  // Loads what the log screens need: the user's records and the shared list.
+  // Loads what the log screens need: the user's records and their own lifts.
   loadLogPage: async () => {
+    const userId = window.sessionStorage.getItem("userId");
     set({ hasLoadFailed: false, notice: "", celebration: null });
+    if (!userId) {
+      set({ hasLoadFailed: true });
+      return;
+    }
     const [haveRecords, response] = await Promise.all([
       get().fetchUsersLifts(),
-      getAllLifts(),
+      getUserLifts(userId),
     ]);
-    if (response.success) set({ allLifts: response.data });
+    if (response.success) set({ ownLifts: response.data });
     if (!haveRecords || !response.success) set({ hasLoadFailed: true });
   },
   // Logs a set for today. Any earlier deletion becomes final (LIV-L5) and the
@@ -236,7 +251,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       return null;
     }
     set({
-      allLifts: [...get().allLifts, lift],
+      ownLifts: [...get().ownLifts, lift],
       deletedRecord: null,
       hasRestoreFailed: false,
       notice: `${lift.name} added`,
@@ -246,17 +261,18 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     return response.data.id;
   },
   undoLoggedRecord: async (liftId, recordId, isNewLift) => {
+    const userId = window.sessionStorage.getItem("userId");
     const response = await deleteLiftRecord(recordId);
     if (!response.success) {
       console.error(response.error);
       return { isUndone: false, isLiftRemoved: false };
     }
     let isLiftRemoved = false;
-    if (isNewLift) {
-      const liftResponse = await deleteLift(liftId);
+    if (isNewLift && userId) {
+      const liftResponse = await deleteLiftIfUnused(userId, liftId);
       if (liftResponse.success) {
         isLiftRemoved = true;
-        set({ allLifts: get().allLifts.filter((lift) => lift.id !== liftId) });
+        set({ ownLifts: get().ownLifts.filter((lift) => lift.id !== liftId) });
       } else {
         console.error(liftResponse.error);
       }
@@ -352,6 +368,34 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     set({ deletedRecord: null, hasRestoreFailed: false, notice: `${deletedRecord.liftName} restored`, celebration: null });
     await refreshStore(liftId);
   },
+  // Permanent, so there is no Undo and no deletedRecord (LIV-L5, owner-approved
+  // exception LIV-L7). On success the lift is gone from every list in the store.
+  deleteOwnLift: async (lift) => {
+    const userId = window.sessionStorage.getItem("userId");
+    if (!userId) return false;
+    const response = await deleteLiftWithEverything(userId, lift.id);
+    if (!response.success) {
+      console.error(response.error);
+      return false;
+    }
+    const targetsByLiftId = Object.fromEntries(
+      Object.entries(get().targetsByLiftId).filter(([liftId]) => liftId !== lift.id)
+    );
+    set({
+      usersLifts: get().usersLifts.filter((record) => record.liftId !== lift.id),
+      ownLifts: get().ownLifts.filter((own) => own.id !== lift.id),
+      targetsByLiftId,
+      // currentLift, recordsForOneLift and currentTarget stay until the page
+      // leaves, so the lift page does not flash empty. The next page load
+      // clears them when the lift changes.
+      deletedRecord: null,
+      hasRestoreFailed: false,
+      notice: "",
+      celebration: null,
+      homeNotice: `${lift.name} deleted`,
+    });
+    return true;
+  },
   // Clears the message bar and makes any deletion final.
   dismissNotice: () =>
     set({
@@ -360,4 +404,5 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       notice: "",
       celebration: null,
     }),
+  dismissHomeNotice: () => set({ homeNotice: "" }),
 }));

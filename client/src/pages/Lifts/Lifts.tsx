@@ -1,6 +1,7 @@
-import { useParams } from "@tanstack/react-router";
+import { useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useLiftStore } from "../../store/liftStore";
+import DeleteLiftDrawer from "./components/DeleteLiftDrawer";
 import LiftHeader from "./components/LiftHeader";
 import LiftNotice from "./components/LiftNotice";
 import LoadFailed from "./components/LoadFailed";
@@ -31,6 +32,8 @@ export default function Lifts() {
   const [percent, setPercent] = useState(80);
   const [isTargetOpen, setIsTargetOpen] = useState(false);
   const [pickedReps, setPickedReps] = useState<number | null>(null);
+  const [isDeleteOpen, setIsDeleteOpen] = useState(false);
+  const navigate = useNavigate();
 
   const {
     recordsForOneLift,
@@ -137,6 +140,17 @@ export default function Lifts() {
             />
           </div>
         )}
+        {currentLift && !hasLoadFailed && (
+          <div className={styles.deleteRow}>
+            <button
+              type='button'
+              className={cx(shared.button, shared.outlineButton)}
+              onClick={() => setIsDeleteOpen(true)}
+            >
+              {`Delete ${liftName.toLowerCase()}`}
+            </button>
+          </div>
+        )}
       </div>
 
       <div>
@@ -169,6 +183,14 @@ export default function Lifts() {
             target={currentTarget}
             open={isTargetOpen}
             onClose={() => setIsTargetOpen(false)}
+          />
+          <DeleteLiftDrawer
+            lift={currentLift}
+            setCount={records.length}
+            hasTarget={Boolean(currentTarget)}
+            open={isDeleteOpen}
+            onClose={() => setIsDeleteOpen(false)}
+            onDeleted={() => navigate({ to: "/home" })}
           />
         </>
       )}
