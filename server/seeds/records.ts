@@ -1,4 +1,5 @@
 import { seedPrisma } from "./index.js";
+import { seedLiftIdFor } from "./lifts.js";
 
 export const seedRecords = async () => {
   await seedPrisma.liftRecords.deleteMany();
@@ -196,6 +197,6 @@ export const seedRecords = async () => {
         user_id: "salla",
         is_max: true,
       },
-    ],
+    ].map((row) => ({ ...row, lift_id: seedLiftIdFor(row.user_id, row.lift_id) })),
   });
 };

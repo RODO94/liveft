@@ -6,7 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "prisma generate && pnpm typecheck && tsc --build --clean && tsc --build",
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "tsx --test scripts/splitPlan.test.ts",
     "start": "pnpm run build && node dist/index.js",
     "lint": "eslint . --ext .ts",
     "seed": "pnpm run build && node dist/seeds/index.js",

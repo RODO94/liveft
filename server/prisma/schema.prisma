@@ -18,16 +18,24 @@ model Users {
   id          String        @id
   name        String
   created_at  String      
+  Lifts       Lifts[]
   LiftRecords LiftRecords[]
   LiftTargets LiftTargets[]
 }
 
+// A lift belongs to one person. Deleting the lift deletes its records and
+// targets (see the cascades below); deleting the person deletes their lifts.
 model Lifts {
   id          String        @id
+  user_id     String
   name        String
-  slug        String        @unique
+  slug        String
   LiftRecords LiftRecords[]
   LiftTargets LiftTargets[]
+
+  User Users @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([user_id, slug])
 }
 
 model LiftRecords {
