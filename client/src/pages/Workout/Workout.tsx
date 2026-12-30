@@ -1,0 +1,234 @@
+import { Link, useParams } from "@tanstack/react-router";
+import { useCallback, useMemo, useState } from "react";
+import { findCelebration, formatReps, newestFirst } from "../../lifts/liftMaths";
+import { useLiftStore } from "../../store/liftStore";
+import { WorkoutPlan } from "../../types/workoutPlans";
+import { cx } from "../../ui/cx";
+import { PageDirection, startPageTransition } from "../../ui/pageTransition";
+import shared from "../../ui/shared.module.css";
+import DoneScreen from "./components/DoneScreen";
+import PlanScreen from "./components/PlanScreen";
+import RestOverScreen from "./components/RestOverScreen";
+import RestScreen from "./components/RestScreen";
+import SetScreen from "./components/SetScreen";
+import WorkoutNotice from "./components/WorkoutNotice";
+import { useRestTimer } from "./useRestTimer";
+import { useScreenWakeLock } from "./useScreenWakeLock";
+import { DEFAULT_PLAN } from "./workoutMaths";
+import { WorkoutNoticeMessage, WorkoutSet } from "./workoutTypes";
+import styles from "./Workout.module.css";
+
+type Screen = "plan" | "set" | "rest" | "over" | "done";
+
+// Buzzes the phone when a rest ends, where the phone can (LIV-K3).
+const signalRestOver = (): void => {
+  navigator.vibrate?.([200, 100, 200]);
+};
+
+// A workout for one lift: plan, then each set and its rest, then a summary.
+// Every set is logged as it is done, as an ordinary record (LIV-K1).
+export default function Workout() {
+  const { liftId } = useParams({ from: "/lift/$liftId_/workout" });
+  const {
+    recordsForOneLift,
+    currentLift,
+    workoutPlan,
+    hasLoadFailed,
+    logRecord,
+    undoLoggedRecord,
+    saveWorkoutPlan,
+  } = useLiftStore();
+  const records = useMemo(() => newestFirst(recordsForOneLift), [recordsForOneLift]);
+  const liftName = currentLift?.name ?? "";
+
+  const [screen, setScreen] = useState<Screen>("plan");
+  const [plan, setPlan] = useState<WorkoutPlan>(workoutPlan ?? DEFAULT_PLAN);
+  const [isPlanSaved, setIsPlanSaved] = useState(true);
+  // What the next set fills in: the plan, then the last set logged (LIV-L2).
+  const [nextSet, setNextSet] = useState({ weight: "", reps: "" });
+  const [setNumber, setSetNumber] = useState(1);
+  const [loggedSets, setLoggedSets] = useState<WorkoutSet[]>([]);
+  const [notice, setNotice] = useState<WorkoutNoticeMessage | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const [hasLogFailed, setHasLogFailed] = useState(false);
+
+  const goTo = useCallback(
+    (next: Screen, direction: PageDirection = "forward") =>
+      startPageTransition(direction, () => setScreen(next)),
+    []
+  );
+
+  const timer = useRestTimer(() => {
+    signalRestOver();
+    setNotice(null);
+    goTo("over");
+  });
+  useScreenWakeLock(screen === "set" || screen === "rest" || screen === "over");
+
+  const startSet = () => {
+    timer.stopRest();
+    setNotice(null);
+    goTo("set");
+  };
+
+  const start = async (startingPlan: WorkoutPlan, weight: number) => {
+    setPlan(startingPlan);
+    setNextSet({ weight: String(weight), reps: String(startingPlan.reps) });
+    setSetNumber(1);
+    setLoggedSets([]);
+    setHasLogFailed(false);
+    setNotice(null);
+    goTo("set");
+    // Saving is for next time, so a failure does not stop the workout.
+    setIsPlanSaved(await saveWorkoutPlan(liftId, startingPlan));
+  };
+
+  const logSet = async ({ weight, reps }: { weight: number; reps: number }) => {
+    setIsBusy(true);
+    setHasLogFailed(false);
+    const celebration = findCelebration(records, weight, reps);
+    const recordId = await logRecord(liftId, { weight, reps });
+    setIsBusy(false);
+    if (!recordId) {
+      setHasLogFailed(true);
+      return;
+    }
+
+    const logged: WorkoutSet = { setNumber, recordId, weight, reps, celebration };
+    setLoggedSets([...loggedSets, logged]);
+    setNextSet({ weight: String(weight), reps: String(reps) });
+    setNotice({
+      text:
+        celebration?.kind === "max"
+          ? `New max for ${formatReps(reps)}: ${weight} kg`
+          : `Set ${setNumber} logged: ${weight} kg for ${formatReps(reps)}`,
+      canUndo: true,
+    });
+
+    if (setNumber >= plan.sets) {
+      goTo("done");
+      return;
+    }
+    setSetNumber(setNumber + 1);
+    timer.startRest(plan.restSeconds);
+    goTo("rest");
+  };
+
+  // Undo the last set (LIV-L5): delete its record and do that set again.
+  const undoLastSet = async () => {
+    const last = loggedSets[loggedSets.length - 1];
+    if (!last) return;
+    setIsBusy(true);
+    const { isUndone } = await undoLoggedRecord(liftId, last.recordId, false);
+    setIsBusy(false);
+    if (!isUndone) {
+      setNotice({ text: "Could not undo. Check your connection, then try again.", canUndo: true });
+      return;
+    }
+    timer.stopRest();
+    setLoggedSets(loggedSets.slice(0, -1));
+    setSetNumber(last.setNumber);
+    setNextSet({ weight: String(last.weight), reps: String(last.reps) });
+    setNotice({ text: `Set ${last.setNumber} removed`, canUndo: false });
+    goTo("set", "back");
+  };
+
+  // Ending keeps the sets already logged. With none, it is back to the plan.
+  const end = () => {
+    timer.stopRest();
+    setNotice(null);
+    goTo(loggedSets.length ? "done" : "plan", loggedSets.length ? "forward" : "back");
+  };
+
+  if (hasLoadFailed || !currentLift) {
+    return (
+      <div className={styles.page} data-theme='red' data-surface='gradient'>
+        <section role='alert' className={styles.failed}>
+          <h1 className={styles.failedTitle}>We could not load this lift</h1>
+          <p className={shared.muted}>Nothing has been logged. Check your connection, then try again.</p>
+          <Link
+            to='/lift/$liftId'
+            params={{ liftId }}
+            className={cx(shared.button, shared.outlineButton, styles.failedLink)}
+          >
+            Back to the lift
+          </Link>
+        </section>
+      </div>
+    );
+  }
+
+  const noticeBar = (
+    <WorkoutNotice
+      notice={notice}
+      isBusy={isBusy}
+      onUndo={undoLastSet}
+      onClose={() => setNotice(null)}
+    />
+  );
+
+  return (
+    <div className={styles.page} data-theme='red' data-surface='gradient'>
+      {screen === "plan" && (
+        <PlanScreen
+          liftId={liftId}
+          liftName={liftName}
+          records={records}
+          initialPlan={plan}
+          hasLastPlan={Boolean(workoutPlan)}
+          notice={noticeBar}
+          onStart={start}
+        />
+      )}
+      {screen === "set" && (
+        <SetScreen
+          key={setNumber}
+          liftName={liftName}
+          setNumber={setNumber}
+          totalSets={plan.sets}
+          doneSets={loggedSets.map((set) => set.setNumber)}
+          records={records}
+          initialWeight={nextSet.weight}
+          initialReps={nextSet.reps}
+          isBusy={isBusy}
+          hasFailed={hasLogFailed}
+          notice={noticeBar}
+          onLog={logSet}
+          onEnd={end}
+        />
+      )}
+      {screen === "rest" && (
+        <RestScreen
+          liftName={liftName}
+          timer={timer}
+          nextSet={setNumber}
+          totalSets={plan.sets}
+          nextWeight={nextSet.weight}
+          nextReps={nextSet.reps}
+          notice={noticeBar}
+          onStartNow={startSet}
+          onEnd={end}
+        />
+      )}
+      {screen === "over" && (
+        <RestOverScreen
+          nextSet={setNumber}
+          totalSets={plan.sets}
+          nextWeight={nextSet.weight}
+          nextReps={nextSet.reps}
+          onStart={startSet}
+        />
+      )}
+      {screen === "done" && (
+        <DoneScreen
+          liftId={liftId}
+          liftName={liftName}
+          sets={loggedSets}
+          plan={plan}
+          isPlanSaved={isPlanSaved}
+          notice={noticeBar}
+        />
+      )}
+    </div>
+  );
+}

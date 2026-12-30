@@ -1,0 +1,11 @@
+.text {
+  margin-top: var(--space-xs);
+}
+
+.start {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  margin-top: var(--space-md);
+  text-decoration: none;
+}

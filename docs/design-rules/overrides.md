@@ -38,6 +38,13 @@ Most use is one-handed on a phone. Keep the main action fixed at the bottom of t
 - **LIV-L7 MUST** Deleting a whole lift asks first and offers no Undo. Reason: it removes every set and the target with it, and restoring all of that is more than Undo can do safely. The dialog says exactly what is lost, with real counts, and that it cannot be undone (MSG-04): "Delete squat? Its 3 sets and your target will be deleted. You cannot undo this." Leave out the target when there is none. Focus starts on Cancel (DLG-11) and the confirm button reads "Delete squat" (DLG-04). On success go to all lifts with a notice. On failure keep the dialog open and say what failed.
 - **LIV-L8 MUST** Lifts belong to one person. A person sees, logs to and deletes only their own lifts.
 
+## Workouts
+
+- **LIV-K1 SHOULD** Log each set of a workout as an ordinary record the moment it is done, with Undo (LIV-L5). Keep the plan (sets, reps, percentage, rest) per lift, and start the next workout from it.
+- **LIV-K2 MUST** Plan the weight as a percentage of the max for the planned reps (LIV-M3), and store the percentage, not the weight, so it follows the max. Above the most reps ever logged, estimate that max from the highest-rep max with the Epley formula, and say so: "You have not logged 10 reps yet. This is estimated from your 8-rep max of 95 kg." When no set has reps, ask for the weight instead.
+- **LIV-K3 MUST** Keep rest time from the end time, not by counting ticks, so it stays right in the background. Keep the screen on during a workout where the browser allows it, and vibrate when a rest ends.
+- **LIV-K4 SHOULD** Show "Rest over" full screen in white with dark red text, the one exception to LIV-V1, so it can be seen across the gym. Fade it in once (MOT-04), open the next set after 3 seconds, and offer a button to start at once (MOT-02).
+
 ## Look
 
 - **LIV-V1 SHOULD** Keep the gradients: blue for sign-in and a single lift, red for all lifts and logging.

@@ -13,6 +13,7 @@ import SetDrawer, { SetDrawerSession } from "./components/SetDrawer";
 import TargetDrawer from "./components/TargetDrawer";
 import TargetSection from "./components/TargetSection";
 import WeightToLift from "./components/WeightToLift";
+import WorkoutSection from "./components/WorkoutSection";
 import {
   findMonthlyBests,
   findRepMaxes,
@@ -40,6 +41,8 @@ export default function Lifts() {
     currentLift,
     currentTarget,
     hasTargetLoadFailed,
+    workoutPlan,
+    hasWorkoutPlanLoadFailed,
     hasLoadFailed,
     dismissNotice,
     celebration,
@@ -113,6 +116,12 @@ export default function Lifts() {
                   weight={todayWeight}
                   onPercentChange={setPercent}
                 />
+                <WorkoutSection
+                  liftId={liftId}
+                  records={records}
+                  plan={workoutPlan}
+                  hasPlanLoadFailed={hasWorkoutPlanLoadFailed}
+                />
                 <ProgressChart
                   reps={selectedMax.reps}
                   liftName={liftName}
@@ -120,11 +129,19 @@ export default function Lifts() {
                 />
               </>
             ) : (
-              // LIV-M4: older sets without reps are kept but do not count towards a max.
-              <p className={shared.muted}>
-                None of your sets have reps yet. Log a set with reps to see your
-                max by reps.
-              </p>
+              <>
+                {/* LIV-M4: older sets without reps are kept but do not count towards a max. */}
+                <p className={shared.muted}>
+                  None of your sets have reps yet. Log a set with reps to see your
+                  max by reps.
+                </p>
+                <WorkoutSection
+                  liftId={liftId}
+                  records={records}
+                  plan={workoutPlan}
+                  hasPlanLoadFailed={hasWorkoutPlanLoadFailed}
+                />
+              </>
             )}
             <TargetSection
               liftName={liftName}

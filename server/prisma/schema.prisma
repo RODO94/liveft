@@ -21,6 +21,7 @@ model Users {
   Lifts       Lifts[]
   LiftRecords LiftRecords[]
   LiftTargets LiftTargets[]
+  WorkoutPlans WorkoutPlans[]
 }
 
 // A lift belongs to one person. Deleting the lift deletes its records and
@@ -32,6 +33,7 @@ model Lifts {
   slug        String
   LiftRecords LiftRecords[]
   LiftTargets LiftTargets[]
+  WorkoutPlans WorkoutPlans[]
 
   User Users @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
 
@@ -62,4 +64,23 @@ model LiftTargets {
 
   User Users @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
   Lift Lifts @relation(fields: [lift_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+}
+
+// The last workout planned for a lift, so the next one starts from it (LIV-K1).
+// One per person and lift. The weight is not stored: it is a percentage of the
+// max for the planned reps, worked out from the records each time (LIV-K2).
+model WorkoutPlans {
+  id           String @id
+  user_id      String
+  lift_id      String
+  sets         Int
+  reps         Int
+  percent      Int
+  rest_seconds Int
+  updated_at   String
+
+  User Users @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  Lift Lifts @relation(fields: [lift_id], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([user_id, lift_id])
 }
