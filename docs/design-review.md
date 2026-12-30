@@ -68,7 +68,7 @@ Rule IDs refer to `docs/design-rules/`. Liveft's own rules are in `docs/design-r
 
 ## Later
 
-- [ ] **14. Thin out chart labels before there are 8 months of data**
+- [x] **14. Thin out chart labels before there are 8 months of data**
   - Now: weights overlap from the 8th month, and month names by about 16 months. Label the first, latest and highest points, and limit the months shown.
   - Where: `ProgressChart.tsx`
 
