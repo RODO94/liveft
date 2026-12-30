@@ -1,44 +1,6 @@
-import styled, { css } from "styled-components";
 import { useLiftStore } from "../../../store/liftStore";
-import { tokens } from "../../../ui/tokens";
-
-const Status = styled.div<{ $hasMessage: boolean }>`
-  margin: 0 ${tokens.spaceLg} ${({ $hasMessage }) => ($hasMessage ? tokens.spaceMd : 0)};
-`;
-
-const Bar = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: ${tokens.spaceMd};
-  padding: ${tokens.spaceSm} ${tokens.spaceSm} ${tokens.spaceSm} ${tokens.spaceMd};
-  border-radius: ${tokens.radiusMd};
-  background: ${tokens.colorBgSurface};
-  color: ${tokens.colorTextOnSurface};
-`;
-
-const buttonBase = css`
-  min-height: 44px;
-  padding: 0 ${tokens.spaceMd};
-  flex-shrink: 0;
-  border: 0;
-  border-radius: ${tokens.radiusMd};
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-`;
-
-const UndoButton = styled.button`
-  ${buttonBase}
-  background: ${tokens.colorBgAction};
-  color: ${tokens.colorTextOnAction};
-`;
-
-const CloseButton = styled.button`
-  ${buttonBase}
-  background: transparent;
-  color: ${tokens.colorBgAction};
-`;
+import { cx } from "../cx";
+import styles from "./LiftNotice.module.css";
 
 // The status container is always rendered, and only its contents change,
 // so screen readers announce each message (CORE-03). It sits in the page's
@@ -62,21 +24,31 @@ export default function LiftNotice() {
     : notice;
 
   return (
-    <Status role='status' $hasMessage={Boolean(message)}>
+    <div
+      role='status'
+      className={styles.status}
+      data-has-message={Boolean(message)}
+    >
       {message && (
-        <Bar>
+        <div className={styles.bar}>
           <span>{message}</span>
           {deletedRecord ? (
-            <UndoButton type='button' onClick={restoreDeletedRecord}>
+            <button
+              type='button'
+              className={cx(styles.action, styles.undo)}
+              onClick={restoreDeletedRecord}>
               {hasRestoreFailed ? "Try again" : "Undo"}
-            </UndoButton>
+            </button>
           ) : (
-            <CloseButton type='button' onClick={dismissNotice}>
+            <button
+              type='button'
+              className={cx(styles.action, styles.close)}
+              onClick={dismissNotice}>
               Close
-            </CloseButton>
+            </button>
           )}
-        </Bar>
+        </div>
       )}
-    </Status>
+    </div>
   );
 }

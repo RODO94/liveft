@@ -1,0 +1,37 @@
+.result {
+  display: block;
+  margin-top: var(--space-sm);
+  font-size: 3.5rem;
+  line-height: 1.1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.explanation {
+  display: block;
+  margin-top: var(--space-sm);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.step {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  flex-shrink: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--color-border-default);
+}

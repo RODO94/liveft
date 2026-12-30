@@ -1,18 +1,11 @@
-import styled from "styled-components";
 import dayjs from "dayjs";
 import { MonthlyBest } from "../liftMaths";
-import { tokens } from "../../../ui/tokens";
-import { Heading, MutedText, VisuallyHidden } from "../styles";
+import { cx } from "../cx";
+import shared from "../shared.module.css";
+import styles from "./ProgressChart.module.css";
 
 const WIDTH = 342;
 const HEIGHT = 196;
-
-const Chart = styled.svg`
-  display: block;
-  width: 100%;
-  max-width: ${WIDTH}px;
-  margin-top: ${tokens.spaceMd};
-`;
 
 // Chart-plus-words: the SVG is decorative, the list says the same in text (CORE-01, CORE-02).
 export default function ProgressChart({
@@ -56,36 +49,35 @@ export default function ProgressChart({
 
   return (
     <section aria-labelledby='progress'>
-      <Heading id='progress'>{`Is your ${reps}-rep max going up?`}</Heading>
-      <MutedText style={{ marginTop: tokens.spaceXs }}>{note}</MutedText>
-      <Chart aria-hidden='true' viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
+      <h2 id='progress' className={shared.heading}>
+        {`Is your ${reps}-rep max going up?`}
+      </h2>
+      <p className={cx(shared.muted, styles.note)}>{note}</p>
+      <svg className={styles.chart} aria-hidden='true' viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
         <polyline
           points={points.map((point) => `${point.x},${point.y}`).join(" ")}
           fill='none'
-          stroke={tokens.colorTextMuted}
-          strokeWidth={3}
-          strokeLinejoin='round'
-          strokeLinecap='round'
+          className={styles.line}
         />
         {points.map((point) => (
           <g key={point.month}>
-            <circle cx={point.x} cy={point.y} r={6} fill={tokens.colorTextDefault} />
-            <text x={point.x} y={point.labelY} textAnchor='middle' fill={tokens.colorTextDefault} fontSize={14} fontWeight={600}>
+            <circle cx={point.x} cy={point.y} r={6} className={styles.dot} />
+            <text x={point.x} y={point.labelY} textAnchor='middle' className={styles.value}>
               {point.weight}
             </text>
-            <text x={point.x} y={188} textAnchor='middle' fill={tokens.colorTextMuted} fontSize={14}>
+            <text x={point.x} y={188} textAnchor='middle' className={styles.month}>
               {point.name}
             </text>
           </g>
         ))}
-      </Chart>
-      <VisuallyHidden>
+      </svg>
+      <ul className={shared.visuallyHidden}>
         {points.map((point) => (
           <li key={point.month}>
             {`${dayjs(`${point.month}-01`).format("MMMM YYYY")}: ${point.weight} kg`}
           </li>
         ))}
-      </VisuallyHidden>
+      </ul>
     </section>
   );
 }

@@ -1,18 +1,9 @@
 import { useState } from "react";
-import styled from "styled-components";
 import { useLiftStore } from "../../../store/liftStore";
-import { tokens } from "../../../ui/tokens";
-import { Heading, MutedText, PrimaryButton } from "../styles";
+import { cx } from "../cx";
+import shared from "../shared.module.css";
+import styles from "./LoadFailed.module.css";
 import { pluraliseLiftName } from "../utils";
-
-const Section = styled.section`
-  padding: ${tokens.spaceXl} ${tokens.spaceLg};
-`;
-
-const TryAgainButton = styled(PrimaryButton)`
-  width: auto;
-  padding: 0 ${tokens.spaceLg};
-`;
 
 // Failed state (STA-01): says what failed, what is safe, and offers a retry.
 export default function LoadFailed({
@@ -34,14 +25,19 @@ export default function LoadFailed({
   const things = liftName ? pluraliseLiftName(liftName) : "lifts";
 
   return (
-    <Section role='alert'>
-      <Heading>{`We could not load your ${things}`}</Heading>
-      <MutedText style={{ margin: `${tokens.spaceSm} 0 ${tokens.spaceLg}` }}>
+    <section role='alert' className={styles.section}>
+      <h2 className={shared.heading}>{`We could not load your ${things}`}</h2>
+      <p className={cx(shared.muted, styles.text)}>
         Nothing has been deleted. Check your connection, then try again.
-      </MutedText>
-      <TryAgainButton type='button' onClick={retry} disabled={isRetrying}>
+      </p>
+      <button
+        type='button'
+        className={cx(shared.button, shared.primaryButton, styles.retry)}
+        onClick={retry}
+        disabled={isRetrying}
+      >
         {isRetrying ? "Trying again…" : "Try again"}
-      </TryAgainButton>
-    </Section>
+      </button>
+    </section>
   );
 }

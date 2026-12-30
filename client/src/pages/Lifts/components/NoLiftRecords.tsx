@@ -1,20 +1,16 @@
-import styled from "styled-components";
-import { tokens } from "../../../ui/tokens";
-import { Heading, MutedText } from "../styles";
+import { cx } from "../cx";
+import shared from "../shared.module.css";
+import styles from "./NoLiftRecords.module.css";
 import { pluraliseLiftName } from "../utils";
-
-const Section = styled.section`
-  padding: ${tokens.spaceXl} ${tokens.spaceLg};
-`;
 
 // Empty, first use (STA-01): says what will appear, the action sits in the footer.
 export default function NoLiftRecords({ liftName }: { liftName: string }) {
   return (
-    <Section>
-      <Heading>{`No ${pluraliseLiftName(liftName)} yet`}</Heading>
-      <MutedText style={{ marginTop: tokens.spaceSm }}>
+    <section className={styles.section}>
+      <h2 className={shared.heading}>{`No ${pluraliseLiftName(liftName)} yet`}</h2>
+      <p className={cx(shared.muted, styles.text)}>
         {`Log your first ${liftName.toLowerCase()} to see your heaviest lift and your progress here.`}
-      </MutedText>
-    </Section>
+      </p>
+    </section>
   );
 }

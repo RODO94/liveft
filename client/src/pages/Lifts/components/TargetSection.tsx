@@ -1,26 +1,8 @@
 import dayjs from "dayjs";
-import styled from "styled-components";
 import { UserLiftTarget } from "../../../types/lifts";
-import { tokens } from "../../../ui/tokens";
-import { Heading, MutedText, OutlineButton } from "../styles";
-
-const Track = styled.div`
-  height: 12px;
-  margin-top: 12px;
-  border: 1px solid ${tokens.colorBorderDefault};
-  border-radius: 6px;
-  overflow: hidden;
-`;
-
-const Fill = styled.div<{ $fraction: number }>`
-  height: 100%;
-  width: ${({ $fraction }) => $fraction * 100}%;
-  background: ${tokens.colorTextDefault};
-`;
-
-const ChangeButton = styled(OutlineButton)`
-  margin-top: ${tokens.spaceMd};
-`;
+import { cx } from "../cx";
+import shared from "../shared.module.css";
+import styles from "./TargetSection.module.css";
 
 interface TargetSectionProps {
   liftName: string;
@@ -43,43 +25,54 @@ export default function TargetSection({
   if (hasTargetLoadFailed) {
     return (
       <section aria-labelledby='target'>
-        <Heading id='target'>Target</Heading>
-        <MutedText role='alert' style={{ marginTop: tokens.spaceSm }}>
+        <h2 id='target' className={shared.heading}>
+          Target
+        </h2>
+        <p role='alert' className={cx(shared.muted, styles.text)}>
           We could not load your target. Reload the page to try again.
-        </MutedText>
+        </p>
       </section>
     );
   }
 
   return (
     <section aria-labelledby='target'>
-      <Heading id='target'>
+      <h2 id='target' className={shared.heading}>
         {target ? `Target: ${target.weight} kg` : "No target yet"}
-      </Heading>
+      </h2>
       {target ? (
         <>
-          <Track aria-hidden='true'>
-            <Fill $fraction={Math.min(1, heaviestWeight / target.weight)} />
-          </Track>
-          <p style={{ margin: `12px 0 0` }}>
+          <div className={styles.track} aria-hidden='true'>
+            <div
+              className={styles.fill}
+              style={{
+                width: `${Math.min(1, heaviestWeight / target.weight) * 100}%`,
+              }}
+            />
+          </div>
+          <p className={styles.summary}>
             {`${
               heaviestWeight >= target.weight
                 ? "You have reached your target."
                 : `${target.weight - heaviestWeight} kg to go.`
             } Your heaviest ${name} is ${heaviestWeight} kg.`}
           </p>
-          <MutedText style={{ marginTop: tokens.spaceXs }}>
+          <p className={cx(shared.muted, styles.date)}>
             {`Reach it by ${dayjs(target.date).format("D MMM YYYY")}`}
-          </MutedText>
+          </p>
         </>
       ) : (
-        <MutedText style={{ marginTop: tokens.spaceSm }}>
+        <p className={cx(shared.muted, styles.text)}>
           {`Set a weight and a date to work towards. Your heaviest ${name} is ${heaviestWeight} kg.`}
-        </MutedText>
+        </p>
       )}
-      <ChangeButton type='button' onClick={onChange}>
+      <button
+        type='button'
+        className={cx(shared.button, shared.outlineButton, styles.change)}
+        onClick={onChange}
+      >
         {target ? "Change target" : "Set a target"}
-      </ChangeButton>
+      </button>
     </section>
   );
 }

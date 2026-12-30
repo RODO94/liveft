@@ -1,4 +1,3 @@
-import styled from "styled-components";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useLiftStore } from "../../store/liftStore";
@@ -19,41 +18,9 @@ import {
   formatReps,
   newestFirst,
 } from "./liftMaths";
-import { tokens } from "../../ui/tokens";
-import { PrimaryButton } from "./styles";
-
-const Page = styled.main`
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  background: ${tokens.colorBgPage};
-  color: ${tokens.colorTextDefault};
-  font-family: Inter, system-ui, sans-serif;
-`;
-
-const Scroller = styled.div`
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-`;
-
-const Sections = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${tokens.space2xl};
-  padding: ${tokens.spaceLg};
-`;
-
-const Footer = styled.div`
-  padding: ${tokens.spaceMd} ${tokens.spaceLg} ${tokens.spaceXl};
-  border-top: 1px solid ${tokens.colorBorderSubtle};
-  background: ${tokens.colorBgFooter};
-`;
-
-const NoRepsText = styled.p`
-  margin: 0;
-  color: ${tokens.colorTextMuted};
-`;
+import { cx } from "./cx";
+import shared from "./shared.module.css";
+import styles from "./Lifts.module.css";
 
 export default function Lifts() {
   const navigate = useNavigate();
@@ -102,15 +69,15 @@ export default function Lifts() {
   })();
 
   return (
-    <Page>
-      <Scroller>
+    <main className={styles.page}>
+      <div className={styles.scroller}>
         <LiftHeader liftName={hasLoadFailed && !liftName ? "Lift" : liftName} />
         {hasLoadFailed ? (
           <LoadFailed liftId={liftId} liftName={liftName} />
         ) : !hasRecords ? (
           <NoLiftRecords liftName={liftName} />
         ) : (
-          <Sections>
+          <div className={styles.sections}>
             {selectedMax ? (
               <>
                 <MaxByReps
@@ -130,10 +97,10 @@ export default function Lifts() {
               </>
             ) : (
               // LIV-M4: older sets without reps are kept but do not count towards a max.
-              <NoRepsText>
+              <p className={shared.muted}>
                 None of your sets have reps yet. Log a set with reps to see your
                 max by reps.
-              </NoRepsText>
+              </p>
             )}
             <TargetSection
               liftName={liftName}
@@ -147,18 +114,22 @@ export default function Lifts() {
               records={records}
               repMaxes={repMaxes}
             />
-          </Sections>
+          </div>
         )}
-      </Scroller>
+      </div>
 
       <div>
         <LiftNotice />
         {currentLift && !hasLoadFailed && (
-          <Footer>
-            <PrimaryButton type='button' onClick={() => setIsLogOpen(true)}>
+          <div className={styles.footer}>
+            <button
+              type='button'
+              className={cx(shared.button, shared.primaryButton)}
+              onClick={() => setIsLogOpen(true)}
+            >
               {logLabel}
-            </PrimaryButton>
-          </Footer>
+            </button>
+          </div>
         )}
       </div>
 
@@ -179,6 +150,6 @@ export default function Lifts() {
           />
         </>
       )}
-    </Page>
+    </main>
   );
 }

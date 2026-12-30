@@ -1,0 +1,24 @@
+.header {
+  padding: var(--space-md) var(--space-lg) 0;
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.back:hover {
+  color: var(--color-text-default);
+}
+
+.title {
+  margin: var(--space-sm) 0 0;
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 600;
+}

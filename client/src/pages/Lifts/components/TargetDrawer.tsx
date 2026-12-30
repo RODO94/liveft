@@ -1,31 +1,14 @@
-import styled from "styled-components";
 import { useState } from "react";
 import dayjs from "dayjs";
 import { UserLiftTarget } from "../../../types/lifts";
 import { useLiftStore } from "../../../store/liftStore";
 import { findWeightError } from "../liftMaths";
-import { tokens } from "../../../ui/tokens";
-import { SaveButton } from "../styles";
+import { cx } from "../cx";
+import shared from "../shared.module.css";
 import EditDrawer, { SaveFailedMessage } from "./EditDrawer";
-import NumberField, { Input } from "./NumberField";
-
-const DateLabel = styled.label`
-  font-weight: 600;
-`;
-
-const DateError = styled.p`
-  margin: ${tokens.spaceXs} 0 0;
-  color: ${tokens.colorTextDanger};
-  font-weight: 500;
-`;
-
-const DateInput = styled(Input)`
-  display: block;
-  width: 100%;
-  margin-top: ${tokens.spaceSm};
-  font-size: 1.125rem;
-  font-weight: 500;
-`;
+import NumberField from "./NumberField";
+import fieldStyles from "./NumberField.module.css";
+import styles from "./TargetDrawer.module.css";
 
 interface TargetDrawerProps {
   liftId: string;
@@ -108,13 +91,19 @@ function TargetForm({
         }}
       />
       <div>
-        <DateLabel htmlFor='target-date'>Target date</DateLabel>
-        {dateError && <DateError id='target-date-error'>{dateError}</DateError>}
-        <DateInput
+        <label htmlFor='target-date' className={fieldStyles.label}>
+          Target date
+        </label>
+        {dateError && (
+          <p id='target-date-error' className={fieldStyles.error}>
+            {dateError}
+          </p>
+        )}
+        <input
           id='target-date'
           type='date'
+          className={cx(fieldStyles.input, styles.date)}
           value={date}
-          $hasError={Boolean(dateError)}
           aria-invalid={Boolean(dateError)}
           aria-describedby={dateError ? "target-date-error" : undefined}
           onChange={(event) => {
@@ -126,9 +115,9 @@ function TargetForm({
       {hasRequestFailed && (
         <SaveFailedMessage message='The target was not saved. Your changes are still here. Check your connection, then try again.' />
       )}
-      <SaveButton type='button' disabled={isBusy} onClick={save}>
+      <button type='button' className={cx(shared.button, shared.saveButton)} disabled={isBusy} onClick={save}>
         Save target
-      </SaveButton>
+      </button>
     </>
   );
 }

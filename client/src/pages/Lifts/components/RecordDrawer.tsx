@@ -2,7 +2,8 @@ import { useState } from "react";
 import { LiftRecord } from "../../../types/lifts";
 import { useLiftStore } from "../../../store/liftStore";
 import { findRepsError, findWeightError } from "../liftMaths";
-import { SaveButton } from "../styles";
+import { cx } from "../cx";
+import shared from "../shared.module.css";
 import dayjs from "dayjs";
 import EditDrawer, { DrawerDeleteButton, SaveFailedMessage } from "./EditDrawer";
 import NumberField from "./NumberField";
@@ -101,9 +102,9 @@ function RecordForm({
       {hasRequestFailed && (
         <SaveFailedMessage message='That did not work. Your changes are still here. Check your connection, then try again.' />
       )}
-      <SaveButton type='button' disabled={isBusy} onClick={save}>
+      <button type='button' className={cx(shared.button, shared.saveButton)} disabled={isBusy} onClick={save}>
         Save changes
-      </SaveButton>
+      </button>
       <DrawerDeleteButton
         type='button'
         disabled={isBusy}
