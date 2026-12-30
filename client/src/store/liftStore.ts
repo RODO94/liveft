@@ -16,6 +16,7 @@ import {
 import {
   addNewTarget,
   getTargetById,
+  getUserTargets,
   updateTarget,
 } from "../requests/liftTargets";
 
@@ -144,8 +145,8 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       set({ hasLoadFailed: true });
     }
   },
-  // Loads the all lifts page: every record, then each lift's target. A target
-  // that fails to load leaves a labelled gap instead of failing the page.
+  // Loads the all lifts page: every record, then every target. Targets that
+  // fail to load leave a labelled gap instead of failing the page.
   loadHomePage: async () => {
     const userId = window.sessionStorage.getItem("userId");
     set({ hasLoadFailed: false, hasTargetsLoadFailed: false, notice: "" });
@@ -156,17 +157,18 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       return;
     }
 
-    const liftIds = [...new Set(get().usersLifts.map((record) => record.liftId))];
-    const responses = await Promise.all(
-      liftIds.map((liftId) => getTargetById(userId, liftId))
-    );
-    const targetsByLiftId: Record<string, UserLiftTarget> = {};
-    let hasFailure = false;
-    responses.forEach((response, index) => {
-      if (response.success) targetsByLiftId[liftIds[index]] = response.data;
-      else if (response.error.status !== 404) hasFailure = true;
+    // One request for every target. A failure leaves a labelled gap (STA-01).
+    const response = await getUserTargets(userId);
+    if (!response.success) {
+      console.error(response.error);
+      set({ targetsByLiftId: {}, hasTargetsLoadFailed: true });
+      return;
+    }
+    set({
+      targetsByLiftId: Object.fromEntries(
+        response.data.map((target) => [target.liftId, target])
+      ),
     });
-    set({ targetsByLiftId, hasTargetsLoadFailed: hasFailure });
   },
   // Loads what the log screens need: the user's records and the shared list.
   loadLogPage: async () => {

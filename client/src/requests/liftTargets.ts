@@ -35,6 +35,24 @@ export const getTargetById = async (
   }
 };
 
+export const getUserTargets = async (
+  userId: string
+): Result<UserLiftTarget[]> => {
+  try {
+    userSchema.pick({ id: true }).parse({ id: userId });
+
+    const {
+      data: { data },
+    } = await axios.get(`${apiUrl}/lift-targets/user/${userId}`);
+
+    LiftTargetShape.array().parse(data);
+
+    return { success: true, data };
+  } catch (error) {
+    return { success: false, error: errorResponse(error) };
+  }
+};
+
 export const addNewTarget = async (
   userId: string,
   liftId: string,
