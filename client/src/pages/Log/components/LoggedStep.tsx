@@ -71,25 +71,26 @@ export default function LoggedStep({
       }
     >
       <main className={styles.main}>
-        <svg
-          aria-hidden='true'
-          width='56'
-          height='56'
-          viewBox='0 0 56 56'
-          fill='none'
-          stroke='currentColor'
-          strokeWidth='3'
-          strokeLinecap='round'
-          strokeLinejoin='round'
-        >
-          <circle cx='28' cy='28' r='26' />
-          <path className={styles.tick} d='M17 29l8 8 15-17' />
-        </svg>
-        <StepHeading documentTitle={logged.title}>{logged.title}</StepHeading>
-        {/* LIV-A2, LIV-A4: gold for a new max, white for a new lift. An
-            ordinary set gets no ring at all (LIV-A5). */}
-        <div className={styles.result}>
+        {/* LIV-A2, LIV-A4: the ring holds the tick, heading and details, gold
+            for a new max and white for a new lift. An ordinary set gets no
+            ring and no inset (LIV-A5). */}
+        <div className={styles.result} data-has-ring={Boolean(logged.celebration)}>
           <CelebrationRing kind={logged.celebration?.kind} />
+          <svg
+            aria-hidden='true'
+            width='56'
+            height='56'
+            viewBox='0 0 56 56'
+            fill='none'
+            stroke='currentColor'
+            strokeWidth='3'
+            strokeLinecap='round'
+            strokeLinejoin='round'
+          >
+            <circle cx='28' cy='28' r='26' />
+            <path className={styles.tick} d='M17 29l8 8 15-17' />
+          </svg>
+          <StepHeading documentTitle={logged.title}>{logged.title}</StepHeading>
           <p className={cx(shared.muted, styles.text)}>
             {`${lift.name}, ${logged.weight} kg for ${formatReps(logged.reps)}`}
           </p>
