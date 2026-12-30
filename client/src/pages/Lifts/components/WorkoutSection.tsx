@@ -1,10 +1,13 @@
 import { Link } from "@tanstack/react-router";
+import { useMemo } from "react";
 import { weightForPercent } from "../../../lifts/liftMaths";
 import { LiftRecord } from "../../../types/lifts";
 import { WorkoutPlan } from "../../../types/workoutPlans";
 import { cx } from "../../../ui/cx";
 import shared from "../../../ui/shared.module.css";
 import { describePlan, findMaxForReps } from "../../Workout/workoutMaths";
+import { readWorkoutProgress } from "../../Workout/workoutProgress";
+import { describeResumeOffer, findResumeOffer } from "../../Workout/workoutResume";
 import styles from "./WorkoutSection.module.css";
 
 interface WorkoutSectionProps {
@@ -20,11 +23,19 @@ export default function WorkoutSection({ liftId, records, plan, hasPlanLoadFaile
   const basis = plan ? findMaxForReps(records, plan.reps) : null;
   const todayWeight = plan && basis ? weightForPercent(basis.max, plan.percent) : 0;
 
-  const description = hasPlanLoadFailed
-    ? "We could not load your last workout. You can still start one."
-    : plan
-      ? `Last time: ${describePlan(plan)}${todayWeight > 0 ? ` Today that is ${todayWeight} kg.` : ""}`
-      : "Plan your sets, reps and rest, then log each set as you go.";
+  // A workout left part-way is offered here too, so leaving by Back or the lift page hides nothing (CORE-04).
+  const resumeOffer = useMemo(
+    () => findResumeOffer(readWorkoutProgress(liftId), records, Date.now()),
+    [liftId, records]
+  );
+
+  const description = resumeOffer
+    ? `A workout is in progress: ${describeResumeOffer(resumeOffer)}.`
+    : hasPlanLoadFailed
+      ? "We could not load your last workout. You can still start one."
+      : plan
+        ? `Last time: ${describePlan(plan)}${todayWeight > 0 ? ` Today that is ${todayWeight} kg.` : ""}`
+        : "Plan your sets, reps and rest, then log each set as you go.";
 
   return (
     <section aria-labelledby='workout'>
@@ -32,12 +43,13 @@ export default function WorkoutSection({ liftId, records, plan, hasPlanLoadFaile
         Workout
       </h2>
       <p className={cx(shared.muted, styles.text)}>{description}</p>
+      {/* The carry-on screen has "Start again", so one way in is enough here. */}
       <Link
         to='/lift/$liftId/workout'
         params={{ liftId }}
-        className={cx(shared.button, shared.outlineButton, styles.start)}
+        className={cx(shared.button, resumeOffer ? shared.primaryButton : shared.outlineButton, styles.start)}
       >
-        Start workout
+        {resumeOffer ? `Carry on with set ${resumeOffer.setNumber}` : "Start workout"}
       </Link>
     </section>
   );
