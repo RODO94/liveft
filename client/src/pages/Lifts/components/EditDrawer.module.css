@@ -1,0 +1,115 @@
+/* A native modal <dialog>: the page behind goes inert, Escape closes it and
+   focus returns to the trigger (DLG-08, DLG-09, DLG-10). */
+.sheet {
+  position: fixed;
+  inset: auto 0 0 0;
+  width: 100%;
+  max-width: none;
+  max-height: 90dvh;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--space-lg) var(--space-lg) var(--space-xl);
+  border: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  background: var(--color-bg-surface);
+  color: var(--color-text-on-surface);
+  overflow-y: auto;
+}
+
+/* Opens at duration-panel and closes at duration-panel-out. With reduced
+   motion the distance is 0, so both are a fade. */
+.sheet[open] {
+  animation: rise var(--duration-panel) var(--ease-gentle);
+}
+
+.sheet[open]::backdrop {
+  background: var(--color-scrim);
+  animation: dim var(--duration-panel) var(--ease-gentle);
+}
+
+.sheet[data-closing="true"] {
+  pointer-events: none;
+  animation: sink var(--duration-panel-out) var(--ease-gentle) forwards;
+}
+
+.sheet[data-closing="true"]::backdrop {
+  animation: clear var(--duration-panel-out) var(--ease-gentle) forwards;
+}
+
+.sheet {
+  --color-hover-ring: rgba(52, 84, 190, 0.2);
+}
+
+.sheet button:focus-visible,
+.sheet input:focus-visible {
+  outline-color: var(--color-bg-action);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--distance-sheet));
+  }
+}
+
+@keyframes sink {
+  to {
+    opacity: 0;
+    transform: translateY(var(--distance-sheet));
+  }
+}
+
+@keyframes dim {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes clear {
+  to {
+    opacity: 0;
+  }
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.cancel {
+  min-height: 44px;
+  padding: 0 var(--space-sm);
+  border: 0;
+  background: transparent;
+  color: var(--color-bg-action);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  margin-top: var(--space-md);
+}
+
+.failed {
+  margin: 0;
+  color: var(--color-text-danger);
+  font-weight: 500;
+}
+
+.delete {
+  align-self: flex-start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-danger);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}

@@ -1,125 +1,176 @@
-import LastLifts from "./components/LastLifts/LastLifts";
-import LiftTracker from "./components/LiftTracker/LiftTracker";
-import WeightSlider from "./components/WeightSlider";
-import NoLiftRecords from "./components/NoLiftRecords";
-import UndoDelete from "./components/UndoDelete";
-import AddLiftModal from "../Home/components/AddLiftModal/AddLiftModal";
-import { Link, useNavigate } from "@tanstack/react-router";
-import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import Typography from "@mui/material/Typography";
-import IconButton from "@mui/material/IconButton";
-import { useEffect, useState } from "react";
-
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import { theme } from "../../ui/theme";
+import { useParams } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
 import { useLiftStore } from "../../store/liftStore";
+import LiftHeader from "./components/LiftHeader";
+import LiftNotice from "./components/LiftNotice";
+import LoadFailed from "./components/LoadFailed";
+import MaxByReps from "./components/MaxByReps";
+import NoLiftRecords from "./components/NoLiftRecords";
+import ProgressChart from "./components/ProgressChart";
+import RecentLifts from "./components/RecentLifts";
+import SetDrawer, { SetDrawerSession } from "./components/SetDrawer";
+import TargetDrawer from "./components/TargetDrawer";
+import TargetSection from "./components/TargetSection";
+import WeightToLift from "./components/WeightToLift";
+import {
+  findMonthlyBests,
+  findRepMaxes,
+  formatReps,
+  newestFirst,
+  weightForPercent,
+} from "../../lifts/liftMaths";
+import { cx } from "../../ui/cx";
+import { useDocumentTitle } from "../../ui/useDocumentTitle";
+import shared from "../../ui/shared.module.css";
+import styles from "./Lifts.module.css";
 
 export default function Lifts() {
-  const navigate = useNavigate();
-  const [isLogOpen, setIsLogOpen] = useState<boolean>(false);
+  const { liftId } = useParams({ from: "/lift/$liftId" });
+  const [isLogOpen, setIsLogOpen] = useState(false);
+  const [logSession, setLogSession] = useState<SetDrawerSession | null>(null);
+  const [percent, setPercent] = useState(80);
+  const [isTargetOpen, setIsTargetOpen] = useState(false);
+  const [pickedReps, setPickedReps] = useState<number | null>(null);
 
-  const { recordsForOneLift, currentLift, usersLifts, forgetDeletedRecord } =
-    useLiftStore();
-  const userId = window.sessionStorage.getItem("userId");
+  const {
+    recordsForOneLift,
+    currentLift,
+    currentTarget,
+    hasTargetLoadFailed,
+    hasLoadFailed,
+    dismissNotice,
+    celebration,
+  } = useLiftStore();
 
   // Undo belongs to this page; leaving it makes the deletion final.
-  useEffect(() => forgetDeletedRecord, [forgetDeletedRecord]);
+  useEffect(() => dismissNotice, [dismissNotice]);
 
-  if (!userId) navigate({ to: "/" });
+  const records = useMemo(
+    () => newestFirst(recordsForOneLift),
+    [recordsForOneLift]
+  );
+  const repMaxes = useMemo(() => findRepMaxes(records), [records]);
 
-  const liftName = currentLift?.name ?? recordsForOneLift[0]?.liftName ?? "";
-  const hasRecords = recordsForOneLift.length > 0;
+  const liftName = currentLift?.name ?? records[0]?.liftName ?? "";
+  const hasRecords = records.length > 0;
+  useDocumentTitle(liftName || "Lift");
+  const heaviestWeight = Math.max(0, ...records.map((record) => record.weight));
+
+  // Start on the reps of the latest set, or the lowest reps with a max.
+  const latestReps = records[0]?.reps;
+  const selectedMax =
+    repMaxes.find((repMax) => repMax.reps === pickedReps) ??
+    repMaxes.find((repMax) => repMax.reps === latestReps) ??
+    repMaxes[0];
+
+  const todayWeight = selectedMax
+    ? weightForPercent(selectedMax.record.weight, percent)
+    : 0;
+  const logLabel =
+    selectedMax && todayWeight > 0
+      ? `Log ${todayWeight} kg for ${formatReps(selectedMax.reps)}`
+      : `Log ${liftName.toLowerCase()}`;
+
+  // LIV-L2: the log drawer opens with today's weight and the chosen reps.
+  const openLogDrawer = () => {
+    if (!currentLift) return;
+    setLogSession({
+      mode: "log",
+      liftId: currentLift.id,
+      liftName,
+      existingRecords: records,
+      initialWeight: todayWeight > 0 ? String(todayWeight) : "",
+      initialReps: selectedMax ? String(selectedMax.reps) : "",
+    });
+    setIsLogOpen(true);
+  };
 
   return (
-    <main
-      style={{
-        background:
-          "var(--primary--gradient, linear-gradient(180deg, #3454BE 0%, #0C0C0C 100%))",
-        minHeight: "100vh",
-        minWidth: "100vw",
-        display: "flex",
-        flexDirection: "column",
-      }}
-    >
-      <Box
-        display={"flex"}
-        flexDirection={"row"}
-        justifyContent={"center"}
-        alignItems={"center"}
-        gap={0.5}
-        position={"relative"}
-        component={"header"}
-        p={2}
-      >
-        <IconButton
-          aria-label='back'
-          style={{
-            color: theme.palette.background.paper,
-            padding: 4,
-            position: "absolute",
-            left: "1.25rem",
-            top: "1.25rem",
-          }}
-        >
-          <Link to='/home' style={{ color: "inherit" }}>
-            <ArrowBackIcon />
-          </Link>
-        </IconButton>
-        <Typography variant='h1'>{liftName}</Typography>
-      </Box>
-      <Box flexGrow={1}>
-        {hasRecords ? (
-          <>
-            <LastLifts lifts={recordsForOneLift} />
-            <WeightSlider
-              maxWeight={recordsForOneLift.find((lift) => lift.isMax)?.weight}
-            />
-            <LiftTracker
-              liftRecords={recordsForOneLift}
-              numberOfLifts={recordsForOneLift.length}
-            />
-          </>
-        ) : (
+    <main className={styles.page}>
+      <div className={styles.scroller}>
+        <LiftHeader liftName={hasLoadFailed && !liftName ? "Lift" : liftName} />
+        {hasLoadFailed ? (
+          <LoadFailed liftId={liftId} liftName={liftName} />
+        ) : !hasRecords ? (
           <NoLiftRecords liftName={liftName} />
+        ) : (
+          <div className={styles.sections}>
+            {selectedMax ? (
+              <>
+                <MaxByReps
+                  repMaxes={repMaxes}
+                  selectedReps={selectedMax.reps}
+                  onSelect={setPickedReps}
+                  celebration={celebration}
+                />
+                <WeightToLift
+                  reps={selectedMax.reps}
+                  maxWeight={selectedMax.record.weight}
+                  percent={percent}
+                  weight={todayWeight}
+                  onPercentChange={setPercent}
+                />
+                <ProgressChart
+                  reps={selectedMax.reps}
+                  liftName={liftName}
+                  monthlyBests={findMonthlyBests(records, selectedMax.reps)}
+                />
+              </>
+            ) : (
+              // LIV-M4: older sets without reps are kept but do not count towards a max.
+              <p className={shared.muted}>
+                None of your sets have reps yet. Log a set with reps to see your
+                max by reps.
+              </p>
+            )}
+            <TargetSection
+              liftName={liftName}
+              target={currentTarget}
+              hasTargetLoadFailed={hasTargetLoadFailed}
+              heaviestWeight={heaviestWeight}
+              onChange={() => setIsTargetOpen(true)}
+            />
+            <RecentLifts
+              liftName={liftName}
+              records={records}
+              repMaxes={repMaxes}
+            />
+          </div>
         )}
-      </Box>
-      <Box position='sticky' bottom={0}>
-        <UndoDelete />
-        {!hasRecords && currentLift && (
-          <Box
-            px={3}
-            pt={2}
-            pb={4}
-            bgcolor='#0C0C0C'
-            borderTop='1px solid rgba(220, 227, 247, 0.28)'
-          >
-            <Button
-              fullWidth
-              onClick={() => setIsLogOpen(true)}
-              sx={{
-                minHeight: 56,
-                borderRadius: 1,
-                bgcolor: "#FFFFFF",
-                color: "#15224C",
-                fontSize: 18,
-                fontWeight: 600,
-                textTransform: "none",
-                "&:hover": { bgcolor: "#DCE3F7" },
-              }}
+      </div>
+
+      <div>
+        <LiftNotice />
+        {currentLift && !hasLoadFailed && (
+          <div className={styles.footer}>
+            <button
+              type='button'
+              className={cx(shared.button, shared.primaryButton)}
+              onClick={openLogDrawer}
             >
-              {`Log ${liftName.toLowerCase()}`}
-            </Button>
-          </Box>
+              {logLabel}
+            </button>
+          </div>
         )}
-      </Box>
+      </div>
+
       {currentLift && (
-        <AddLiftModal
-          open={isLogOpen}
-          handleClose={setIsLogOpen}
-          lifts={usersLifts}
-          initialLift={currentLift}
-        />
+        <>
+          <SetDrawer
+            session={logSession}
+            open={isLogOpen}
+            onClose={() => setIsLogOpen(false)}
+            onExited={() => setLogSession(null)}
+            onLogged={setPickedReps}
+          />
+          <TargetDrawer
+            liftId={currentLift.id}
+            liftName={liftName}
+            target={currentTarget}
+            open={isTargetOpen}
+            onClose={() => setIsTargetOpen(false)}
+          />
+        </>
       )}
     </main>
   );

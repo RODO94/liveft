@@ -1,0 +1,52 @@
+.main {
+  flex: 1;
+  padding: 96px var(--space-lg) 0;
+}
+
+.tick {
+  animation: draw var(--duration-panel) var(--ease-gentle) var(--duration-fast) backwards;
+}
+
+@keyframes draw {
+  from {
+    stroke-dasharray: 40;
+    stroke-dashoffset: 40;
+  }
+  to {
+    stroke-dasharray: 40;
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tick {
+    animation: none;
+  }
+}
+
+.result {
+  position: relative;
+  margin-top: var(--space-md);
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+}
+
+.text {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.words {
+  margin: var(--space-xs) 0 0;
+  font-weight: 600;
+}
+
+.undo {
+  margin-top: var(--space-md);
+}
+
+.undoFailed {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-text-error);
+  font-weight: 500;
+}

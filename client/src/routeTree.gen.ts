@@ -9,10 +9,22 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as WhoRouteImport } from './routes/who'
+import { Route as LogRouteImport } from './routes/log'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LiftLiftIdRouteImport } from './routes/lift.$liftId'
 
+const WhoRoute = WhoRouteImport.update({
+  id: '/who',
+  path: '/who',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LogRoute = LogRouteImport.update({
+  id: '/log',
+  path: '/log',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HomeRoute = HomeRouteImport.update({
   id: '/home',
   path: '/home',
@@ -32,35 +44,57 @@ const LiftLiftIdRoute = LiftLiftIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/home': typeof HomeRoute
+  '/log': typeof LogRoute
+  '/who': typeof WhoRoute
   '/lift/$liftId': typeof LiftLiftIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/home': typeof HomeRoute
+  '/log': typeof LogRoute
+  '/who': typeof WhoRoute
   '/lift/$liftId': typeof LiftLiftIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/home': typeof HomeRoute
+  '/log': typeof LogRoute
+  '/who': typeof WhoRoute
   '/lift/$liftId': typeof LiftLiftIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/home' | '/lift/$liftId'
+  fullPaths: '/' | '/home' | '/log' | '/who' | '/lift/$liftId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/home' | '/lift/$liftId'
-  id: '__root__' | '/' | '/home' | '/lift/$liftId'
+  to: '/' | '/home' | '/log' | '/who' | '/lift/$liftId'
+  id: '__root__' | '/' | '/home' | '/log' | '/who' | '/lift/$liftId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HomeRoute: typeof HomeRoute
+  LogRoute: typeof LogRoute
+  WhoRoute: typeof WhoRoute
   LiftLiftIdRoute: typeof LiftLiftIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/who': {
+      id: '/who'
+      path: '/who'
+      fullPath: '/who'
+      preLoaderRoute: typeof WhoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/log': {
+      id: '/log'
+      path: '/log'
+      fullPath: '/log'
+      preLoaderRoute: typeof LogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/home': {
       id: '/home'
       path: '/home'
@@ -88,6 +122,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HomeRoute: HomeRoute,
+  LogRoute: LogRoute,
+  WhoRoute: WhoRoute,
   LiftLiftIdRoute: LiftLiftIdRoute,
 }
 export const routeTree = rootRouteImport

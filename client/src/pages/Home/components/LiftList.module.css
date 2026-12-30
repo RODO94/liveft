@@ -1,0 +1,45 @@
+.list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+
+.item {
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 76px;
+  color: var(--color-text-default);
+  text-decoration: none;
+}
+
+.name {
+  flex: 1;
+}
+
+.liftName {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.detail {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.weight {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.weightValue {
+  display: block;
+  font-size: 1.125rem;
+  font-weight: 600;
+}

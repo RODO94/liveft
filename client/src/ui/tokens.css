@@ -1,0 +1,93 @@
+/*
+  Two layers (TOK-01): components use only the semantic tokens (--color-*,
+  --space-*, --radius-*). Base values come from the LIV-V1 and LIV-V2 table.
+  Blue is the default. Red screens (all lifts, logging) set data-theme="red"
+  on their root, which repoints the semantic tokens and nothing else.
+*/
+:root {
+  --blue-100: #e4e9f8;
+  --blue-200: #dce3f7;
+  --blue-500: #5b6a9a;
+  --blue-600: #3454be;
+  --blue-900: #15224c;
+  --red-100: #fce8ed;
+  --red-600: #be3455;
+  --red-800: #721f33;
+  --neutral-0: #ffffff;
+  --neutral-950: #0c0c0c;
+  --yellow-400: #ffd536;
+  --yellow-100: #fff0b8;
+  --danger-700: #b3122b;
+
+  --color-bg-page: linear-gradient(180deg, var(--blue-600) 0%, var(--blue-900) 55%, var(--neutral-950) 100%);
+  --color-bg-footer: var(--neutral-950);
+  --color-bg-surface: var(--neutral-0);
+  --color-bg-action: var(--blue-600);
+  --color-bg-action-strong: var(--neutral-0);
+  --color-bg-control: var(--blue-100);
+  --color-text-default: var(--neutral-0);
+  --color-text-muted: var(--blue-200);
+  --color-text-on-surface: var(--blue-900);
+  --color-text-on-action: var(--neutral-0);
+  --color-text-on-action-strong: var(--blue-900);
+  --color-text-accent: var(--yellow-400);
+  --color-text-danger: var(--danger-700);
+  --color-text-error: var(--danger-700);
+  --color-bg-highlight: var(--yellow-400);
+  --color-text-on-highlight: #282828;
+  --color-bg-hint: rgba(12, 12, 12, 0.4);
+  --color-border-default: var(--blue-200);
+  --color-border-subtle: rgba(220, 227, 247, 0.28);
+  --color-border-input: var(--blue-500);
+  --color-border-focus: var(--yellow-400);
+  --color-border-danger: var(--danger-700);
+  --color-celebrate-max: var(--yellow-400);
+  --color-celebrate-new: var(--neutral-0);
+  --color-hover-ring: rgba(255, 255, 255, 0.2);
+  --color-scrim: rgba(5, 9, 24, 0.72);
+
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  /* Motion (LIV-A1 to LIV-A5, MOT-09). Durations from the overrides table. */
+  --duration-fast: 120ms; /* press */
+  --duration-hover: 200ms;
+  --duration-panel: 320ms;
+  --duration-panel-out: 240ms;
+  --duration-page: 480ms;
+  --duration-page-out: 360ms;
+  --duration-celebrate: 900ms;
+  --delay-celebrate: 320ms; /* celebrate starts after this */
+  --ease-gentle: cubic-bezier(0.4, 0, 0.2, 1);
+  /* How far things move. Reduced motion sets both to 0, which leaves a fade. */
+  --distance-page: 16px;
+  --distance-sheet: 100%;
+
+  --radius-md: 8px;
+  --radius-lg: 16px;
+}
+
+[data-theme="red"] {
+  --color-bg-page: linear-gradient(180deg, var(--red-600) 0%, var(--red-800) 45%, var(--neutral-950) 100%);
+  --color-text-muted: var(--red-100);
+  --color-border-default: var(--red-100);
+  --color-text-on-action-strong: var(--red-800);
+  --color-bg-action: var(--red-600);
+  --color-border-subtle: rgba(252, 232, 237, 0.28);
+}
+
+/* Pages on the gradient show error text in the light yellow from LIV-V1. */
+[data-surface="gradient"] {
+  --color-text-error: var(--yellow-100);
+  --color-border-danger: var(--yellow-400);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --distance-page: 0px;
+    --distance-sheet: 0%;
+  }
+}

@@ -1,0 +1,7 @@
+.section {
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.text {
+  margin-top: var(--space-sm);
+}

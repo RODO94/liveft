@@ -11,9 +11,12 @@ Every animation needs one of these jobs. If it has none, remove it.
 
 | Use | Duration | Easing |
 |---|---|---|
-| Hover, press, toggle | 100 to 150 ms | ease-out |
+| Press, toggle | 100 to 150 ms | ease-out |
+| Hover | About 200 ms | ease-in-out |
 | Menu, tooltip, accordion | 150 to 200 ms | ease-out |
 | Dialog, drawer | 200 to 300 ms | ease-out |
+| Page change | 400 to 500 ms | ease-in-out |
+| Celebration | Border within 1.5 seconds, glow settled within 2.5 | ease-in-out |
 | Leaving the screen | About 75% of entering | ease-in |
 
 ## Rules
@@ -25,8 +28,14 @@ Every animation needs one of these jobs. If it has none, remove it.
 - **MOT-05 SHOULD** Animate `transform` and `opacity`. Avoid animating size or position properties.
 - **MOT-06 SHOULD** Move things from and to where they belong. A menu grows from its button.
 - **MOT-07 SHOULD** Animate one thing at a time.
-- **MOT-08 SHOULD** Do not animate transitions people trigger many times a day, or by keyboard. Brief press feedback is fine.
+- **MOT-08 SHOULD** Do not animate transitions people trigger many times a day, or by keyboard. Brief press feedback is fine, and so are page changes made by touch or mouse (MOT-17).
 - **MOT-09 SHOULD** Take durations and easings from tokens.
+
+## Pages, hover and celebration
+
+- **MOT-17 SHOULD** Keep the old page in place while the new one eases over it. Never fade through a blank screen: it looks like a flash.
+- **MOT-18 SHOULD** Make hover gentle: a soft ring, a brighter border or a small nudge. Only where the device can hover.
+- **MOT-19 SHOULD** Celebrate only real achievements, with a border or glow that plays once and settles. Say it in words too.
 
 ## Waiting
 

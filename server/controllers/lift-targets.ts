@@ -7,6 +7,40 @@ import { UUID } from "crypto";
 import { z } from "zod";
 import { LiftTargets } from "../generated/prisma/client.js";
 
+// The shape the client receives: camelCase, as on every other target response.
+const mapTargetForClient = (liftTarget: LiftTargets): MappedLiftTarget => ({
+  id: liftTarget.id,
+  weight: liftTarget.weight,
+  date: liftTarget.date,
+  createdAt: liftTarget.created_at,
+  liftId: liftTarget.lift_id,
+  userId: liftTarget.user_id,
+  status: liftTarget.status,
+});
+
+// Every target for one user, one per lift (LIV-T1). No targets is an empty
+// list, not a 404: the all lifts page treats it as "none set".
+export const getUserTargets: RequestHandler = async (req, res) => {
+  try {
+    const parsedUserId = z.string().parse(req.params.userId);
+    const liftTargets = await prisma.liftTargets.findMany({
+      where: { user_id: parsedUserId },
+    });
+
+    res.status(200).send({
+      message: "Lift targets retrieved successfully",
+      data: liftTargets.map(mapTargetForClient),
+    });
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      res.status(400).send(error.message);
+    } else if (error instanceof Error) {
+      console.error(error.message);
+      res.status(500).send("Server Error");
+    }
+  }
+};
+
 export const getTargetById: RequestHandler = async (req, res) => {
   // Fetch user records from the database
   const { userId, liftId } = req.params;
@@ -26,19 +60,9 @@ export const getTargetById: RequestHandler = async (req, res) => {
       return;
     }
 
-    const mappedLiftTarget: MappedLiftTarget = {
-      id: liftTarget.id,
-      weight: liftTarget.weight,
-      date: liftTarget.date,
-      createdAt: liftTarget.created_at,
-      liftId: liftTarget.lift_id,
-      userId: liftTarget.user_id,
-      status: liftTarget.status,
-    };
-
     res.status(200).send({
       message: "Lift target retrieved successfully",
-      data: mappedLiftTarget,
+      data: mapTargetForClient(liftTarget),
     });
   } catch (error) {
     if (error instanceof Error) {
@@ -48,6 +72,8 @@ export const getTargetById: RequestHandler = async (req, res) => {
   }
 };
 
+// One target per user and lift (LIV-T1): when one exists it is updated and its
+// id returned, so a second row is never created.
 export const addNewTarget: RequestHandler = async (req, res) => {
   const { userId, liftId } = req.params;
 
@@ -55,6 +81,25 @@ export const addNewTarget: RequestHandler = async (req, res) => {
     const parsedUserId = z.string().parse(userId);
     const parsedLiftId = z.string().parse(liftId);
     parseUUID(parsedUserId, parsedLiftId);
+
+    const existingTarget = await prisma.liftTargets.findFirst({
+      where: { user_id: parsedUserId, lift_id: parsedLiftId },
+    });
+
+    if (existingTarget) {
+      const { weight, date } = liftTargetSchema
+        .pick({ weight: true, date: true })
+        .parse(req.body);
+      await prisma.liftTargets.update({
+        where: { id: existingTarget.id },
+        data: { weight, date },
+      });
+      res.status(200).send({
+        message: "Existing target has been updated",
+        id: existingTarget.id as UUID,
+      } satisfies CreateReponse<UUID>);
+      return;
+    }
 
     const newId = crypto.randomUUID();
 

@@ -1,0 +1,12 @@
+.section {
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.text {
+  margin: var(--space-sm) 0 var(--space-lg);
+}
+
+.retry {
+  width: auto;
+  padding: 0 var(--space-lg);
+}

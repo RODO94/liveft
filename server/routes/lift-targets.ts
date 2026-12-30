@@ -2,10 +2,13 @@ import express, { Router } from "express";
 import {
   addNewTarget,
   getTargetById,
+  getUserTargets,
   updateTarget,
 } from "../controllers/lift-targets.js";
 
 const router = express.Router();
+
+router.get("/user/:userId", getUserTargets);
 
 router
   .route("/user/:userId/lift/:liftId")

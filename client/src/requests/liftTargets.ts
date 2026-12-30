@@ -35,6 +35,24 @@ export const getTargetById = async (
   }
 };
 
+export const getUserTargets = async (
+  userId: string
+): Result<UserLiftTarget[]> => {
+  try {
+    userSchema.pick({ id: true }).parse({ id: userId });
+
+    const {
+      data: { data },
+    } = await axios.get(`${apiUrl}/lift-targets/user/${userId}`);
+
+    LiftTargetShape.array().parse(data);
+
+    return { success: true, data };
+  } catch (error) {
+    return { success: false, error: errorResponse(error) };
+  }
+};
+
 export const addNewTarget = async (
   userId: string,
   liftId: string,
@@ -59,16 +77,21 @@ export const addNewTarget = async (
 
 export const updateTarget = async (
   targetId: string,
-  updatedTarget: LiftTargetBase
+  updatedTarget: UserLiftTarget
 ): Result<UpdateReponse<LiftTargetBase>> => {
   try {
     z.string().parse(targetId);
     const partialTargetShape = LiftTargetShape.partial();
     partialTargetShape.parse(updatedTarget);
 
+    // The server builds a create payload from snake_case ids when the id is unknown.
     const { data } = await axios.put(
       `${apiUrl}/lift-targets/target/${targetId}`,
-      updatedTarget
+      {
+        ...updatedTarget,
+        user_id: updatedTarget.userId,
+        lift_id: updatedTarget.liftId,
+      }
     );
     UpdateSuccessResponse.parse(data);
     return { success: true, data };
