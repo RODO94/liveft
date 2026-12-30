@@ -49,3 +49,21 @@ Most use is one-handed on a phone. Keep the main action fixed at the bottom of t
 | Error text on the gradient | `#FFF0B8` | `#FFF0B8` |
 
 - **LIV-V3 SHOULD** Leave charts off the all lifts screen for now. Say the change in words: "Up 5 kg since October".
+
+## Motion
+
+- **LIV-A1 SHOULD** Slide a new page in 16px as it fades over the old one. Going back, slide the top page away to show the one beneath.
+- **LIV-A2 SHOULD** Mark a new max with a gold border that draws itself, glows, then settles. Say how much it went up: "Up 2.5 kg on your last best."
+- **LIV-A3 SHOULD** On the lift screen, put the gold ring on that rep count and on the message. Clear it when the message closes.
+- **LIV-A4 SHOULD** Mark a new lift the same way in white: "This is your starting point."
+- **LIV-A5 MUST** Give an ordinary set no border, so gold keeps its meaning.
+
+| Token | Value |
+|---|---|
+| `duration-fast` (press) | 120 ms |
+| `duration-hover` | 200 ms |
+| `duration-panel`, `duration-panel-out` | 320 ms, 240 ms |
+| `duration-page`, `duration-page-out` | 480 ms, 360 ms |
+| `duration-celebrate` | 900 ms, starting after 320 ms |
+| `ease-gentle` | `cubic-bezier(0.4, 0, 0.2, 1)` |
+| `color-celebrate-max`, `color-celebrate-new` | `#FFD536`, `#FFFFFF` |
