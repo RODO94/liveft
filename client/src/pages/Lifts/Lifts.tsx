@@ -21,7 +21,6 @@ import {
   weightForPercent,
 } from "../../lifts/liftMaths";
 import { cx } from "../../ui/cx";
-import { useDocumentTitle } from "../../ui/useDocumentTitle";
 import shared from "../../ui/shared.module.css";
 import styles from "./Lifts.module.css";
 
@@ -56,7 +55,6 @@ export default function Lifts() {
 
   const liftName = currentLift?.name ?? records[0]?.liftName ?? "";
   const hasRecords = records.length > 0;
-  useDocumentTitle(liftName || "Lift");
   const heaviestWeight = Math.max(0, ...records.map((record) => record.weight));
 
   // Start on the reps of the latest set, or the lowest reps with a max.
@@ -91,7 +89,7 @@ export default function Lifts() {
   return (
     <main className={styles.page}>
       <div className={styles.scroller}>
-        <LiftHeader liftName={hasLoadFailed && !liftName ? "Lift" : liftName} />
+        <LiftHeader liftName={liftName || "Lift"} />
         {hasLoadFailed ? (
           <LoadFailed liftId={liftId} liftName={liftName} />
         ) : !hasRecords ? (

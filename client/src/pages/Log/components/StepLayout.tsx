@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { ReactNode, useEffect, useRef } from "react";
-import { useDocumentTitle } from "../../../ui/useDocumentTitle";
+import { ReactNode } from "react";
+import PageHeading from "../../../ui/PageHeading/PageHeading";
 import styles from "./StepLayout.module.css";
 
 const ChevronLeft = () => (
@@ -52,15 +52,10 @@ export function StepHeading({
   children: ReactNode;
   documentTitle: string;
 }) {
-  const headingRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => {
-    headingRef.current?.focus({ preventScroll: true });
-  }, [documentTitle]);
-  useDocumentTitle(documentTitle);
   return (
-    <h1 ref={headingRef} tabIndex={-1} className={styles.title}>
+    <PageHeading documentTitle={documentTitle} className={styles.title}>
       {children}
-    </h1>
+    </PageHeading>
   );
 }
 
