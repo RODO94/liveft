@@ -1,0 +1,25 @@
+.page {
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--color-bg-page);
+  color: var(--color-text-default);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.failed {
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.failedTitle {
+  margin: 0 0 var(--space-sm);
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+.failedLink {
+  display: inline-flex;
+  align-items: center;
+  margin-top: var(--space-lg);
+  text-decoration: none;
+}

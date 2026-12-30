@@ -1,0 +1,81 @@
+/* LIV-K4: the one white screen in the app (see the rest-over theme in tokens.css). */
+.screen {
+  height: 100%;
+  background: var(--color-bg-page);
+  color: var(--color-text-default);
+  animation: arrive var(--duration-page) var(--ease-gentle);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+
+.main {
+  flex: 1;
+  padding: 96px var(--space-lg) 0;
+}
+
+.icon {
+  color: var(--color-text-accent);
+}
+
+.title h1 {
+  margin-top: var(--space-lg);
+  font-size: 3.5rem;
+  line-height: 1.1;
+}
+
+.next {
+  margin: var(--space-md) 0 0;
+  font-size: 1.5rem;
+  line-height: 1.4;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown {
+  margin: 40px 0 0;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Shows the hand-over passing (MOT-10). The words above say the same. */
+.track {
+  height: 8px;
+  margin-top: 12px;
+  border-radius: 4px;
+  background: var(--color-border-subtle);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  background: var(--color-bg-action);
+  transform-origin: left;
+  animation: pass 3s linear forwards;
+}
+
+@keyframes pass {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.start {
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  background: var(--color-bg-action);
+  color: var(--color-text-on-action);
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen,
+  .fill {
+    animation: none;
+  }
+}

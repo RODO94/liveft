@@ -1,11 +1,13 @@
 import { flushSync } from "react-dom";
 
-// How deep a screen is: sign in, who, all lifts, then a lift or the log flow.
+// How deep a screen is: sign in, who, all lifts, a lift or the log flow, then
+// a lift's workout.
 // Going to a lower number is "back".
 const depthOf = (pathname: string): number => {
   if (pathname === "/") return 0;
   if (pathname.startsWith("/who")) return 1;
   if (pathname.startsWith("/home")) return 2;
+  if (pathname.endsWith("/workout")) return 4;
   return 3;
 };
 

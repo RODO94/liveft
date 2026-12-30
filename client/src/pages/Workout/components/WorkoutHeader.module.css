@@ -1,0 +1,30 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.name {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.end {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-default);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .end:hover {
+    box-shadow: none;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}

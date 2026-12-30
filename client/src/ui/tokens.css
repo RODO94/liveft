@@ -81,6 +81,19 @@
   --color-border-subtle: rgba(252, 232, 237, 0.28);
 }
 
+/* LIV-K4: "Rest over" is white, to be seen across the gym. Dark red text is
+   about 9:1 on white (LIV-V2). */
+[data-theme="rest-over"] {
+  --color-bg-page: var(--neutral-0);
+  --color-text-default: var(--red-800);
+  --color-text-muted: var(--red-800);
+  --color-text-accent: var(--red-600);
+  --color-bg-action: var(--red-600);
+  --color-text-on-action: var(--neutral-0);
+  --color-border-subtle: var(--red-100);
+  --color-border-focus: var(--red-800);
+}
+
 /* Pages on the gradient show error text in the light yellow from LIV-V1. */
 [data-surface="gradient"] {
   --color-text-error: var(--yellow-100);

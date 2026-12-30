@@ -1,0 +1,76 @@
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-height: 44px;
+  color: var(--color-text-muted);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .back:hover {
+    color: var(--color-text-default);
+  }
+}
+
+.intro {
+  margin-top: var(--space-sm);
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.note {
+  margin-top: var(--space-sm);
+}
+
+.estimate {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-text-error);
+}
+
+.error {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-text-error);
+  font-weight: 500;
+}
+
+.label {
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.restRow {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.restValue {
+  flex: 1;
+  min-width: 0;
+  height: 72px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-md);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+  font-size: 2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.restStep {
+  width: 72px;
+  height: 72px;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 12px;
+  font-size: 2rem;
+}
