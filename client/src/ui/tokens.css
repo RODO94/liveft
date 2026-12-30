@@ -55,4 +55,5 @@
   --color-border-default: var(--red-100);
   --color-text-on-action-strong: var(--red-800);
   --color-bg-action: var(--red-600);
+  --color-border-subtle: rgba(252, 232, 237, 0.28);
 }

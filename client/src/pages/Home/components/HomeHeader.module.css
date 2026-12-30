@@ -1,0 +1,18 @@
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: var(--space-md) var(--space-lg) 0;
+}
+
+.switch {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.switch:hover {
+  color: var(--color-text-default);
+}

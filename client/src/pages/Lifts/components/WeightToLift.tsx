@@ -1,6 +1,6 @@
-import { cx } from "../cx";
-import { formatReps } from "../liftMaths";
-import shared from "../shared.module.css";
+import { cx } from "../../../ui/cx";
+import { formatReps } from "../../../lifts/liftMaths";
+import shared from "../../../ui/shared.module.css";
 import styles from "./WeightToLift.module.css";
 
 const PERCENT_STEP = 5; // LIV-W4

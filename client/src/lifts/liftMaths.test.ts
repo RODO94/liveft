@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LiftRecord } from "../../types/lifts";
+import { LiftRecord } from "../types/lifts";
 import {
   findBeatenMaxes,
   findMonthlyBests,

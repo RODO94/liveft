@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import { UserLiftTarget } from "../../../types/lifts";
-import { cx } from "../cx";
-import shared from "../shared.module.css";
+import { cx } from "../../../ui/cx";
+import shared from "../../../ui/shared.module.css";
 import styles from "./TargetSection.module.css";
 
 interface TargetSectionProps {

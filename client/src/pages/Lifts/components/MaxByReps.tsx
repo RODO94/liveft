@@ -1,5 +1,5 @@
-import { formatReps, RepMax } from "../liftMaths";
-import shared from "../shared.module.css";
+import { formatReps, RepMax } from "../../../lifts/liftMaths";
+import shared from "../../../ui/shared.module.css";
 import styles from "./MaxByReps.module.css";
 
 interface MaxByRepsProps {

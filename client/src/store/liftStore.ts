@@ -12,7 +12,7 @@ import {
   findBeatenMaxes,
   formatBeatenReps,
   formatReps,
-} from "../pages/Lifts/liftMaths";
+} from "../lifts/liftMaths";
 import {
   addNewTarget,
   getTargetById,
@@ -35,10 +35,14 @@ interface LiftState {
   hasTargetLoadFailed: boolean;
   // A short confirmation such as "Target saved", shown until dismissed (CORE-03).
   notice: string;
+  // Targets for every lift on the all lifts page, keyed by lift id (LIV-T1).
+  targetsByLiftId: Record<string, UserLiftTarget>;
+  hasTargetsLoadFailed: boolean;
   fetchUsersLifts: () => Promise<boolean>;
   fetchRecordsForOneLift: (liftId: string) => Promise<void>;
   fetchCurrentLift: (liftId: string) => Promise<boolean>;
   loadLiftPage: (liftId: string) => Promise<void>;
+  loadHomePage: () => Promise<void>;
   refreshStore: (liftId: string) => Promise<void>;
   logRecord: (
     liftId: string,
@@ -67,6 +71,8 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
   currentTarget: null,
   hasTargetLoadFailed: false,
   notice: "",
+  targetsByLiftId: {},
+  hasTargetsLoadFailed: false,
 
   fetchUsersLifts: async () => {
     try {
@@ -129,6 +135,30 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
   },
   // Logs a set for today. Any earlier deletion becomes final (LIV-L5) and the
   // notice says whether it was a new max (LIV-M5).
+  // Loads the all lifts page: every record, then each lift's target. A target
+  // that fails to load leaves a labelled gap instead of failing the page.
+  loadHomePage: async () => {
+    const userId = window.sessionStorage.getItem("userId");
+    set({ hasLoadFailed: false, hasTargetsLoadFailed: false, notice: "" });
+
+    const haveRecords = await get().fetchUsersLifts();
+    if (!haveRecords || !userId) {
+      set({ hasLoadFailed: true });
+      return;
+    }
+
+    const liftIds = [...new Set(get().usersLifts.map((record) => record.liftId))];
+    const responses = await Promise.all(
+      liftIds.map((liftId) => getTargetById(userId, liftId))
+    );
+    const targetsByLiftId: Record<string, UserLiftTarget> = {};
+    let hasFailure = false;
+    responses.forEach((response, index) => {
+      if (response.success) targetsByLiftId[liftIds[index]] = response.data;
+      else if (response.error.status !== 404) hasFailure = true;
+    });
+    set({ targetsByLiftId, hasTargetsLoadFailed: hasFailure });
+  },
   logRecord: async (liftId, { weight, reps }) => {
     const userId = window.sessionStorage.getItem("userId");
     if (!userId) return false;

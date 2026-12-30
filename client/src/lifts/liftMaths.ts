@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { LiftRecord } from "../../types/lifts";
+import { LiftRecord } from "../types/lifts";
 
 export const roundToQuarterKg = (weight: number): number =>
   Math.round(weight * 4) / 4;

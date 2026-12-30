@@ -1,9 +1,9 @@
 import dayjs from "dayjs";
 import { useState } from "react";
 import { LiftRecord } from "../../../types/lifts";
-import { formatReps, isRepMax, RepMax } from "../liftMaths";
-import { cx } from "../cx";
-import shared from "../shared.module.css";
+import { formatReps, isRepMax, RepMax } from "../../../lifts/liftMaths";
+import { cx } from "../../../ui/cx";
+import shared from "../../../ui/shared.module.css";
 import { pluraliseLiftName } from "../utils";
 import SetDrawer from "./SetDrawer";
 import styles from "./RecentLifts.module.css";

@@ -1,5 +1,5 @@
 import { useLiftStore } from "../../../store/liftStore";
-import { cx } from "../cx";
+import { cx } from "../../../ui/cx";
 import styles from "./LiftNotice.module.css";
 
 // The status container is always rendered, and only its contents change,

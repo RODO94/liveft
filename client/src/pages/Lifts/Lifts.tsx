@@ -18,9 +18,9 @@ import {
   formatReps,
   newestFirst,
   weightForPercent,
-} from "./liftMaths";
-import { cx } from "./cx";
-import shared from "./shared.module.css";
+} from "../../lifts/liftMaths";
+import { cx } from "../../ui/cx";
+import shared from "../../ui/shared.module.css";
 import styles from "./Lifts.module.css";
 
 export default function Lifts() {

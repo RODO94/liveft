@@ -2,14 +2,14 @@ import dayjs from "dayjs";
 import { useState } from "react";
 import { LiftRecord } from "../../../types/lifts";
 import { useLiftStore } from "../../../store/liftStore";
-import { cx } from "../cx";
+import { cx } from "../../../ui/cx";
 import {
   findBeatenMaxes,
   findRepsError,
   findWeightError,
   formatBeatenReps,
-} from "../liftMaths";
-import shared from "../shared.module.css";
+} from "../../../lifts/liftMaths";
+import shared from "../../../ui/shared.module.css";
 import styles from "./SetDrawer.module.css";
 import EditDrawer, { DrawerDeleteButton, SaveFailedMessage } from "./EditDrawer";
 import NumberField from "./NumberField";

@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
-import { MonthlyBest } from "../liftMaths";
-import { cx } from "../cx";
-import shared from "../shared.module.css";
+import { MonthlyBest } from "../../../lifts/liftMaths";
+import { cx } from "../../../ui/cx";
+import shared from "../../../ui/shared.module.css";
 import styles from "./ProgressChart.module.css";
 
 const WIDTH = 342;

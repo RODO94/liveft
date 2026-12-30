@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useId, useRef } from "react";
-import shared from "../shared.module.css";
+import shared from "../../../ui/shared.module.css";
 import styles from "./EditDrawer.module.css";
 
 interface EditDrawerProps {

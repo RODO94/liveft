@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLiftStore } from "../../../store/liftStore";
-import { cx } from "../cx";
-import shared from "../shared.module.css";
+import { cx } from "../../../ui/cx";
+import shared from "../../../ui/shared.module.css";
 import styles from "./LoadFailed.module.css";
 import { pluraliseLiftName } from "../utils";
 

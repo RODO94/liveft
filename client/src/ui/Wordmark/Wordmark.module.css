@@ -1,0 +1,15 @@
+.wordmark {
+  display: flex;
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  font-weight: 400;
+}
+
+.mid {
+  padding-top: 10px;
+}
+
+.low {
+  padding-top: 20px;
+}
