@@ -10,5 +10,6 @@ export interface LogResult {
   weight: number;
   reps: number;
   recordId: string;
+  isNewLift: boolean; // its first set created the lift
   title: string; // "New 5-rep max", "Set logged", "Squat added"
 }

@@ -19,7 +19,6 @@ interface SetStepProps {
   cameFromNew: boolean;
   direction: "over" | "back";
   onBack: () => void;
-  onLiftSaved: () => void;
   onLogged: (logged: LogResult) => void;
 }
 
@@ -32,7 +31,6 @@ export default function SetStep({
   cameFromNew,
   direction,
   onBack,
-  onLiftSaved,
   onLogged,
 }: SetStepProps) {
   const { logRecord, logNewLift } = useLiftStore();
@@ -54,20 +52,12 @@ export default function SetStep({
     setIsBusy(true);
     setHasFailed(false);
 
-    let recordId: string | null;
-    if (lift.isNew) {
-      const result = await logNewLift(
-        { id: lift.id, name: lift.name, slug: slugify(lift.name) },
-        valid,
-        false
-      );
-      // The lift is saved even if its first set was not: remember that, so a
-      // retry does not create it twice.
-      if (result.isLiftSaved) onLiftSaved();
-      recordId = result.recordId;
-    } else {
-      recordId = await logRecord(lift.id, valid);
-    }
+    const recordId = lift.isNew
+      ? await logNewLift(
+          { id: lift.id, name: lift.name, slug: slugify(lift.name) },
+          valid
+        )
+      : await logRecord(lift.id, valid);
 
     setIsBusy(false);
     if (!recordId) {
@@ -79,7 +69,7 @@ export default function SetStep({
       : hint.isNewMax
         ? `New ${valid.reps}-rep max`
         : "Set logged";
-    onLogged({ ...valid, recordId, title });
+    onLogged({ ...valid, recordId, isNewLift: lift.isNew, title });
   };
 
   return (
@@ -88,7 +78,7 @@ export default function SetStep({
       header={
         <>
           <BackButton
-            label={cameFromNew && lift.isNew ? "Change the name" : "Choose another lift"}
+            label={cameFromNew ? "Change the name" : "Choose another lift"}
             onClick={onBack}
           />
           <StepHeading documentTitle={`Log ${lift.name.toLowerCase()}`}>

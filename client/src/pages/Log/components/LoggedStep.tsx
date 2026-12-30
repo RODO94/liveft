@@ -12,7 +12,7 @@ interface LoggedStepProps {
   lift: LogLift;
   logged: LogResult;
   direction: "over" | "back";
-  onUndone: () => void;
+  onUndone: (isLiftRemoved: boolean) => void;
   onPickAnother: () => void;
   onLogAnother: () => void;
 }
@@ -33,9 +33,13 @@ export default function LoggedStep({
   const undo = async () => {
     setIsBusy(true);
     setHasUndoFailed(false);
-    const isUndone = await undoLoggedRecord(lift.id, logged.recordId);
+    const { isUndone, isLiftRemoved } = await undoLoggedRecord(
+      lift.id,
+      logged.recordId,
+      logged.isNewLift
+    );
     setIsBusy(false);
-    if (isUndone) onUndone();
+    if (isUndone) onUndone(isLiftRemoved);
     else setHasUndoFailed(true);
   };
 

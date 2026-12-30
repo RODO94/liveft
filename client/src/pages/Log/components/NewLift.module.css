@@ -44,6 +44,15 @@
   border-color: var(--color-text-error);
 }
 
+.matchSummary {
+  margin: var(--space-sm) 0 0;
+  color: var(--color-text-muted);
+}
+
+.matchSummary:empty {
+  display: none;
+}
+
 .matchTitle {
   margin: var(--space-lg) 0 0;
   font-weight: 600;

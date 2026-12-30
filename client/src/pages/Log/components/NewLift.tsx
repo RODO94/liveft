@@ -104,43 +104,48 @@ export default function NewLift({
             setError(null);
           }}
         />
-        <div role='status'>
-          {similar.length > 0 && (
-            <>
-              <p className={styles.matchTitle}>
-                {exact
-                  ? "You already have this lift"
-                  : "Did you mean one you already have?"}
-              </p>
-              <ul className={styles.matches}>
-                {similar.map((lift) => (
-                  <li key={lift.id}>
-                    <button
-                      type='button'
-                      className={styles.match}
-                      onClick={() => onPickMatch(lift)}
+        <p role='status' className={styles.matchSummary}>
+          {similar.length === 0
+            ? name.trim().length > 2
+              ? "No matches"
+              : ""
+            : exact
+              ? "You already have this lift"
+              : `${similar.length} ${similar.length === 1 ? "lift" : "lifts"} you already have may match`}
+        </p>
+        {similar.length > 0 && (
+          <>
+            <p className={styles.matchTitle}>
+              {exact ? "Log it instead?" : "Did you mean one you already have?"}
+            </p>
+            <ul className={styles.matches}>
+              {similar.map((lift) => (
+                <li key={lift.id}>
+                  <button
+                    type='button'
+                    className={styles.match}
+                    onClick={() => onPickMatch(lift)}
+                  >
+                    <span>{`Log ${lift.name.toLowerCase()} instead`}</span>
+                    <svg
+                      aria-hidden='true'
+                      width='20'
+                      height='20'
+                      viewBox='0 0 20 20'
+                      fill='none'
+                      stroke='currentColor'
+                      strokeWidth='2'
+                      strokeLinecap='round'
+                      strokeLinejoin='round'
                     >
-                      <span>{`Log ${lift.name.toLowerCase()} instead`}</span>
-                      <svg
-                        aria-hidden='true'
-                        width='20'
-                        height='20'
-                        viewBox='0 0 20 20'
-                        fill='none'
-                        stroke='currentColor'
-                        strokeWidth='2'
-                        strokeLinecap='round'
-                        strokeLinejoin='round'
-                      >
-                        <path d='M8 5l5 5-5 5' />
-                      </svg>
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
+                      <path d='M8 5l5 5-5 5' />
+                    </svg>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </main>
     </StepLayout>
   );

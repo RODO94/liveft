@@ -130,19 +130,12 @@ export default function Log() {
           cameFromNew={step.cameFromNew}
           direction={direction}
           onBack={() =>
-            step.cameFromNew && step.lift.isNew
+            step.cameFromNew
               ? goTo({ name: "new", typedName: step.lift.name }, "back")
               : goTo({ name: "pick" }, "back")
           }
-          onLiftSaved={() =>
-            setStep((current) =>
-              current.name === "set"
-                ? { ...current, lift: { ...current.lift, isNew: false } }
-                : current
-            )
-          }
           onLogged={(logged) =>
-            goTo({ name: "done", lift: { ...step.lift, isNew: false }, logged })
+            goTo({ name: "done", lift: step.lift, logged })
           }
         />
       )}
@@ -153,18 +146,21 @@ export default function Log() {
           direction={direction}
           onPickAnother={() => goTo({ name: "pick" }, "back")}
           onLogAnother={() => openSet(step.lift, false, "back")}
-          // The lift stays saved after an Undo; deletes are permanent (LIV-L5).
-          onUndone={() =>
-            goTo(
-              {
-                name: "set",
-                lift: step.lift,
-                cameFromNew: false,
-                weight: String(step.logged.weight),
-                reps: String(step.logged.reps),
-              },
-              "back"
-            )
+          // Undo on a new lift's first set removes the lift too, so go back to
+          // its name. If something else now uses the lift it stays (LIV-L5).
+          onUndone={(isLiftRemoved) =>
+            isLiftRemoved
+              ? goTo({ name: "new", typedName: step.lift.name }, "back")
+              : goTo(
+                  {
+                    name: "set",
+                    lift: { ...step.lift, isNew: false },
+                    cameFromNew: false,
+                    weight: String(step.logged.weight),
+                    reps: String(step.logged.reps),
+                  },
+                  "back"
+                )
           }
         />
       )}
