@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { LIFT_AREAS, LiftArea } from "../lifts/liftAreas";
 import { UserBase } from "./users";
 
 export type LiftNames = string;
@@ -7,12 +8,16 @@ export interface Lift {
   id: string;
   name: LiftNames;
   slug: string;
+  area: LiftArea; // LIV-F1
+  isCompound: boolean; // LIV-F2
 }
 
 export const liftSchema: z.ZodType<Lift> = z.object({
   id: z.string(),
   name: z.string(),
   slug: z.string(),
+  area: z.enum(LIFT_AREAS),
+  isCompound: z.boolean(),
 });
 
 export interface LiftRecord {

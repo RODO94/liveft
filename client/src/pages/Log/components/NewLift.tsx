@@ -1,24 +1,37 @@
 import { useState } from "react";
+import AreaFields from "../../../lifts/AreaFields/AreaFields";
 import { findLiftMatches } from "../../../lifts/findLiftMatches";
+import { LiftArea } from "../../../lifts/liftAreas";
 import { Lift } from "../../../types/lifts";
 import { cx } from "../../../ui/cx";
 import shared from "../../../ui/shared.module.css";
 import StepLayout, { BackButton, StepHeading } from "./StepLayout";
 import styles from "./NewLift.module.css";
 
+export interface NamedLift {
+  name: string;
+  area: LiftArea;
+  isCompound: boolean;
+}
+
 interface NewLiftProps {
   initialName: string;
+  initialArea?: LiftArea;
+  initialCompound: boolean;
   ownLifts: Lift[];
   onBack: () => void;
-  onContinue: (name: string) => void;
+  onContinue: (lift: NamedLift) => void;
   onPickMatch: (lift: Lift) => void;
 }
 
-// Step 1b: a name for a lift that is not in the list. It is checked against
-// the person's own lifts, ignoring case, and the match is offered
-// instead (LIV-L3). Nothing is saved until the first set is logged (LIV-L4).
+// Step 1b: a name and main area for a lift that is not in the list
+// (LIV-F1). The name is checked against the person's own lifts, ignoring
+// case, and the match is offered instead (LIV-L3). Nothing is saved until
+// the first set is logged.
 export default function NewLift({
   initialName,
+  initialArea,
+  initialCompound,
   ownLifts,
   onBack,
   onContinue,
@@ -26,6 +39,9 @@ export default function NewLift({
 }: NewLiftProps) {
   const [name, setName] = useState(initialName);
   const [error, setError] = useState<string | null>(null);
+  const [area, setArea] = useState<LiftArea | null>(initialArea ?? null);
+  const [isCompound, setIsCompound] = useState(initialCompound);
+  const [areaError, setAreaError] = useState<string | null>(null);
   const { exact, similar } = findLiftMatches(name, ownLifts);
 
   const next = () => {
@@ -35,12 +51,19 @@ export default function NewLift({
       : exact
         ? `You already have ${exact.name.toLowerCase()}. Log it, or enter a different name`
         : null;
+    const nextAreaError = area ? null : "Choose the main area";
     setError(nextError);
+    setAreaError(nextAreaError);
+    // ERR-07: focus the first field with an error.
     if (nextError) {
-      document.getElementById("lift-name")?.focus(); // ERR-07
+      document.getElementById("lift-name")?.focus();
       return;
     }
-    onContinue(typed[0].toUpperCase() + typed.slice(1));
+    if (!area) {
+      document.querySelector<HTMLInputElement>("fieldset input[type=radio]")?.focus();
+      return;
+    }
+    onContinue({ name: typed[0].toUpperCase() + typed.slice(1), area, isCompound });
   };
 
   return (
@@ -143,6 +166,16 @@ export default function NewLift({
             </ul>
           </>
         )}
+        <AreaFields
+          area={area}
+          isCompound={isCompound}
+          error={areaError}
+          onAreaChange={(next) => {
+            setArea(next);
+            setAreaError(null);
+          }}
+          onCompoundChange={setIsCompound}
+        />
       </main>
     </StepLayout>
   );

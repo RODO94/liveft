@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   describeMaxHint,
   findCelebration,
@@ -43,9 +43,16 @@ export default function SetStep({
   const [hasFailed, setHasFailed] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
 
+  // The parent passes a new onTyped on every render, and each call saves to
+  // the URL. Keeping the latest one in a ref means a change to the weight or
+  // reps saves once, and a re-render alone saves nothing.
+  const onTypedRef = useRef(onTyped);
+  useLayoutEffect(() => {
+    onTypedRef.current = onTyped;
+  });
   useEffect(() => {
-    onTyped(draft.weight, draft.reps);
-  }, [draft.weight, draft.reps, onTyped]);
+    onTypedRef.current(draft.weight, draft.reps);
+  }, [draft.weight, draft.reps]);
 
   const last = records[0];
   const lastText = last
@@ -63,7 +70,13 @@ export default function SetStep({
 
     const recordId = lift.isNew
       ? await logNewLift(
-          { id: lift.id, name: lift.name, slug: slugify(lift.name) },
+          {
+            id: lift.id,
+            name: lift.name,
+            slug: slugify(lift.name),
+            area: lift.area,
+            isCompound: lift.isCompound,
+          },
           valid
         )
       : await logRecord(lift.id, valid);

@@ -15,9 +15,9 @@ import TargetSection from "./components/TargetSection";
 import WeightToLift from "./components/WeightToLift";
 import WorkoutSection from "./components/WorkoutSection";
 import {
+  findHeaviestMax,
   findMonthlyBests,
   findRepMaxes,
-  formatReps,
   newestFirst,
   weightForPercent,
 } from "../../lifts/liftMaths";
@@ -60,20 +60,16 @@ export default function Lifts() {
   const hasRecords = records.length > 0;
   const heaviestWeight = Math.max(0, ...records.map((record) => record.weight));
 
-  // Start on the reps of the latest set, or the lowest reps with a max.
-  const latestReps = records[0]?.reps;
+  // Open on the heaviest max, from user feedback; picking or logging a set
+  // moves to those reps.
   const selectedMax =
     repMaxes.find((repMax) => repMax.reps === pickedReps) ??
-    repMaxes.find((repMax) => repMax.reps === latestReps) ??
-    repMaxes[0];
+    findHeaviestMax(repMaxes);
 
   const todayWeight = selectedMax
     ? weightForPercent(selectedMax.record.weight, percent)
     : 0;
-  const logLabel =
-    selectedMax && todayWeight > 0
-      ? `Log ${todayWeight} kg for ${formatReps(selectedMax.reps)}`
-      : `Log ${liftName.toLowerCase()}`;
+  const logLabel = `Log new ${liftName.toLowerCase()}`;
 
   // LIV-L2: the log drawer opens with today's weight and the chosen reps.
   const openLogDrawer = () => {

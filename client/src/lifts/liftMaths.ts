@@ -56,6 +56,14 @@ export const findRepMaxes = (records: LiftRecord[]): RepMax[] => {
     });
 };
 
+// The max with the heaviest weight, which the lift page opens on. On a tie
+// it is the most reps, so 145 kg for 5 shows as 5 reps, not 3.
+export const findHeaviestMax = (repMaxes: RepMax[]): RepMax | undefined =>
+  repMaxes.reduce<RepMax | undefined>(
+    (top, repMax) => (!top || repMax.record.weight >= top.record.weight ? repMax : top),
+    undefined
+  );
+
 export const isRepMax = (record: LiftRecord, repMaxes: RepMax[]): boolean =>
   repMaxes.some((repMax) => repMax.record.id === record.id && repMax.reps === record.reps);
 

@@ -1,4 +1,5 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useSearch } from "@tanstack/react-router";
+import { readLiftFilter, writeLiftFilter } from "../../../lifts/LiftFilters/filterLifts";
 import { ReactNode } from "react";
 import PageHeading from "../../../ui/PageHeading/PageHeading";
 import styles from "./StepLayout.module.css";
@@ -34,9 +35,11 @@ export function BackButton({
   );
 }
 
+// Takes the filters back to "All lifts" (LIV-F8).
 export function BackToAllLifts() {
+  const search = useSearch({ strict: false });
   return (
-    <Link to='/home' className={styles.back}>
+    <Link to='/home' search={writeLiftFilter(readLiftFilter(search))} className={styles.back}>
       <ChevronLeft />
       All lifts
     </Link>

@@ -7,6 +7,7 @@ import {
   findBeatenMaxes,
   findMonthlyBests,
   formatBeatenReps,
+  findHeaviestMax,
   findRepMaxes,
   findRepsError,
   findWeightError,
@@ -66,6 +67,24 @@ describe("reps input (LIV-M4)", () => {
     expect(findRepsError("")).not.toBeNull();
     expect(findRepsError("0")).not.toBeNull();
     expect(findRepsError("2.5")).not.toBeNull();
+  });
+});
+
+describe("findHeaviestMax", () => {
+  it("picks the heaviest weight, and the most reps on a tie", () => {
+    const repMaxes = findRepMaxes([
+      record("a", 145, 5, "2026-10-30"),
+      record("b", 130, 3, "2026-12-22"),
+      record("c", 150, 1, "2026-09-20"),
+      record("e", 150, 2, "2026-08-01"),
+    ]);
+    const heaviest = findHeaviestMax(repMaxes);
+    expect(heaviest?.reps).toBe(2);
+    expect(heaviest?.record.weight).toBe(150);
+  });
+
+  it("is undefined when no set has reps", () => {
+    expect(findHeaviestMax([])).toBeUndefined();
   });
 });
 

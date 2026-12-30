@@ -29,3 +29,8 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+}

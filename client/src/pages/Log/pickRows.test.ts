@@ -2,7 +2,13 @@ import { describe, expect, it } from "vitest";
 import { Lift, LiftRecord } from "../../types/lifts";
 import { buildPickRows, filterPickRows } from "./pickRows";
 
-const lift = (id: string, name: string): Lift => ({ id, name, slug: id });
+const lift = (id: string, name: string): Lift => ({
+  id,
+  name,
+  slug: id,
+  area: "legs",
+  isCompound: true,
+});
 const record = (
   liftId: string,
   weight: number,

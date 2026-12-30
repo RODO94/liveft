@@ -6,11 +6,14 @@ const requests = vi.hoisted(() => ({
   deleteLiftWithEverything: vi.fn(),
   addNewLiftRecord: vi.fn(),
   deleteLiftRecord: vi.fn(),
+  addNewLifts: vi.fn(),
+  deleteLiftIfUnused: vi.fn(),
 }));
 
 vi.mock("../requests/lifts", () => ({
   addNewLiftWithRecord: vi.fn(),
-  deleteLiftIfUnused: vi.fn(),
+  addNewLifts: requests.addNewLifts,
+  deleteLiftIfUnused: requests.deleteLiftIfUnused,
   getUserLifts: requests.getUserLifts,
   deleteLiftWithEverything: requests.deleteLiftWithEverything,
 }));
@@ -29,8 +32,20 @@ vi.mock("../requests/liftTargets", () => ({
 
 import { useLiftStore } from "./liftStore";
 
-const squat: Lift = { id: "squat-rory", name: "Squat", slug: "squat" };
-const bench: Lift = { id: "bench-rory", name: "Bench press", slug: "bench-press" };
+const squat: Lift = {
+  id: "squat-rory",
+  name: "Squat",
+  slug: "squat",
+  area: "legs",
+  isCompound: true,
+};
+const bench: Lift = {
+  id: "bench-rory",
+  name: "Bench press",
+  slug: "bench-press",
+  area: "chest",
+  isCompound: true,
+};
 const record = (liftId: string): LiftRecord => ({
   id: `record-${liftId}`,
   liftId,
@@ -63,6 +78,7 @@ beforeEach(() => {
     usersLifts: [record(squat.id), record(bench.id)],
     targetsByLiftId: { [squat.id]: target },
     homeNotice: "",
+    addedLifts: [],
   });
 });
 
@@ -138,5 +154,48 @@ describe("undoLastLogged (LIV-L5)", () => {
     await logSquat();
     useLiftStore.getState().dismissNotice();
     expect(useLiftStore.getState().loggedRecord).toBeNull();
+  });
+});
+
+describe("addLifts and undoAddedLifts (LIV-F10)", () => {
+  const row: Lift = { id: "row", name: "Row", slug: "row", area: "back", isCompound: true };
+  const curl: Lift = { id: "curl", name: "Curl", slug: "curl", area: "arms", isCompound: false };
+
+  it("adds the lifts and offers Undo on the all lifts notice", async () => {
+    requests.addNewLifts.mockResolvedValue({ success: true, data: { message: "", ids: [] } });
+    expect(await useLiftStore.getState().addLifts([row, curl])).toBe("added");
+    const state = useLiftStore.getState();
+    expect(requests.addNewLifts).toHaveBeenCalledWith("rory", [row, curl]);
+    expect(state.ownLifts).toEqual([squat, bench, row, curl]);
+    expect(state.homeNotice).toBe("2 lifts added");
+    expect(state.addedLifts).toEqual([row, curl]);
+  });
+
+  it("says when a name is taken, and adds nothing", async () => {
+    requests.addNewLifts.mockResolvedValue({ success: false, error: { status: 409 } });
+    expect(await useLiftStore.getState().addLifts([row])).toBe("taken");
+    expect(useLiftStore.getState().ownLifts).toEqual([squat, bench]);
+  });
+
+  it("Undo removes each lift that has no sets, and names any it kept", async () => {
+    requests.addNewLifts.mockResolvedValue({ success: true, data: { message: "", ids: [] } });
+    await useLiftStore.getState().addLifts([row, curl]);
+    requests.deleteLiftIfUnused
+      .mockResolvedValueOnce({ success: true, data: {} })
+      .mockResolvedValueOnce({ success: false, error: { status: 409 } });
+    await useLiftStore.getState().undoAddedLifts();
+    const state = useLiftStore.getState();
+    expect(requests.deleteLiftIfUnused).toHaveBeenCalledWith("rory", "row");
+    expect(state.ownLifts).toEqual([squat, bench, curl]);
+    expect(state.addedLifts).toEqual([]);
+    expect(state.homeNotice).toBe("We could not remove Curl. Delete it from its own page.");
+  });
+
+  it("is cleared when the notice closes", async () => {
+    requests.addNewLifts.mockResolvedValue({ success: true, data: { message: "", ids: [] } });
+    await useLiftStore.getState().addLifts([row]);
+    expect(useLiftStore.getState().homeNotice).toBe("Row added");
+    useLiftStore.getState().dismissHomeNotice();
+    expect(useLiftStore.getState().addedLifts).toEqual([]);
   });
 });

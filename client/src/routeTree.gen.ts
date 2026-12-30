@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as WhoRouteImport } from './routes/who'
 import { Route as LogRouteImport } from './routes/log'
 import { Route as HomeRouteImport } from './routes/home'
+import { Route as AddLiftsRouteImport } from './routes/add-lifts'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LiftLiftIdRouteImport } from './routes/lift.$liftId'
 import { Route as LiftLiftIdWorkoutRouteImport } from './routes/lift.$liftId_.workout'
@@ -29,6 +30,11 @@ const LogRoute = LogRouteImport.update({
 const HomeRoute = HomeRouteImport.update({
   id: '/home',
   path: '/home',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AddLiftsRoute = AddLiftsRouteImport.update({
+  id: '/add-lifts',
+  path: '/add-lifts',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -49,6 +55,7 @@ const LiftLiftIdWorkoutRoute = LiftLiftIdWorkoutRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/add-lifts': typeof AddLiftsRoute
   '/home': typeof HomeRoute
   '/log': typeof LogRoute
   '/who': typeof WhoRoute
@@ -57,6 +64,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/add-lifts': typeof AddLiftsRoute
   '/home': typeof HomeRoute
   '/log': typeof LogRoute
   '/who': typeof WhoRoute
@@ -66,6 +74,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/add-lifts': typeof AddLiftsRoute
   '/home': typeof HomeRoute
   '/log': typeof LogRoute
   '/who': typeof WhoRoute
@@ -76,6 +85,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/add-lifts'
     | '/home'
     | '/log'
     | '/who'
@@ -84,6 +94,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/add-lifts'
     | '/home'
     | '/log'
     | '/who'
@@ -92,6 +103,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/add-lifts'
     | '/home'
     | '/log'
     | '/who'
@@ -101,6 +113,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AddLiftsRoute: typeof AddLiftsRoute
   HomeRoute: typeof HomeRoute
   LogRoute: typeof LogRoute
   WhoRoute: typeof WhoRoute
@@ -131,6 +144,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HomeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/add-lifts': {
+      id: '/add-lifts'
+      path: '/add-lifts'
+      fullPath: '/add-lifts'
+      preLoaderRoute: typeof AddLiftsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/': {
       id: '/'
       path: '/'
@@ -157,6 +177,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AddLiftsRoute: AddLiftsRoute,
   HomeRoute: HomeRoute,
   LogRoute: LogRoute,
   WhoRoute: WhoRoute,

@@ -89,3 +89,43 @@ After step 3: restore from the backup JSON; do not try to merge lifts by hand.
 ## Checks
 
 `pnpm --dir server test` covers the plan the split script builds.
+
+# Lift areas: migration
+
+Each lift gets one main area and a compound yes or no (LIV-F1, LIV-F2), and a
+lift may now exist before its first set (LIV-L4). `prisma/schema.prisma` holds
+the final state (`area String`). As above, change the live database by hand,
+in order, checking each step.
+
+1. **Back up**, as in step 1 above.
+
+2. **Add the columns.** Run `scripts/addLiftAreas.sql`. `area` is nullable for
+   now; `is_compound` defaults to false. The live server never reads either.
+
+3. **Give every lift its area.**
+
+   ```
+   node server/dist/scripts/assignLiftAreas.js            # dry run, read the plan
+   node server/dist/scripts/assignLiftAreas.js --apply    # one transaction
+   ```
+
+   The areas come from `AREA_BY_NAME` in `scripts/liftAreaPlan.ts`, which the
+   owner reviews first. The script refuses to apply while any lift's name is
+   missing from it. Lifts that already have an area are skipped.
+
+4. **Deploy the server, then the client**, as in step 4 above. The new server
+   needs every lift to have an area, so do step 3 first. An old server can
+   still add a lift without one between steps 3 and 4: run step 3 again after
+   deploying.
+
+5. **Require the area.**
+
+   ```sql
+   -- Must return 0. If not, run step 3 again.
+   SELECT count(*) FROM "Lifts" WHERE "area" IS NULL;
+
+   ALTER TABLE "Lifts" ALTER COLUMN "area" SET NOT NULL;
+   ```
+
+Rolling back: before step 5, drop both columns (see the SQL file) and deploy
+the old server and client.

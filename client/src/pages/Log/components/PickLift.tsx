@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { filterLifts, LiftFilter } from "../../../lifts/LiftFilters/filterLifts";
+import LiftFilters from "../../../lifts/LiftFilters/LiftFilters";
+import { formatAreaName } from "../../../lifts/liftAreas";
 import { Lift } from "../../../types/lifts";
 import { cx } from "../../../ui/cx";
 import shared from "../../../ui/shared.module.css";
@@ -12,15 +15,20 @@ import styles from "./PickLift.module.css";
 
 interface PickLiftProps {
   rows: PickRow[];
+  filter: LiftFilter;
+  onFilterChange: (filter: LiftFilter) => void;
   onPick: (lift: Lift) => void;
   onNew: () => void;
 }
 
-// Step 1 (LIV-L1): which lift? One thing per screen.
-export default function PickLift({ rows, onPick, onNew }: PickLiftProps) {
+// Step 1 (LIV-L1): which lift? One thing per screen. The same filters as
+// "All lifts" (LIV-F3 to LIV-F8), with a search box on top (LIV-L6).
+export default function PickLift({ rows, filter, onFilterChange, onPick, onNew }: PickLiftProps) {
   const [query, setQuery] = useState("");
   const hasSearch = rows.length >= SEARCH_FROM_LIFT_COUNT; // LIV-L6
-  const shown = filterPickRows(rows, query);
+  const lifts = rows.map((row) => row.lift);
+  const filtered = rows.filter((row) => filterLifts(lifts, filter).includes(row.lift));
+  const shown = filterPickRows(filtered, query);
 
   return (
     <StepLayout
@@ -56,8 +64,11 @@ export default function PickLift({ rows, onPick, onNew }: PickLiftProps) {
             />
           </div>
         )}
+        <div className={styles.filters}>
+          <LiftFilters lifts={lifts} filter={filter} onChange={onFilterChange} />
+        </div>
         <div role='status'>
-          {shown.length === 0 && (
+          {filtered.length > 0 && shown.length === 0 && (
             <>
               <p className={cx(shared.muted, styles.none)}>
                 {`No lifts match “${query.trim()}”.`}
@@ -74,7 +85,7 @@ export default function PickLift({ rows, onPick, onNew }: PickLiftProps) {
               <button type='button' className={styles.row} onClick={() => onPick(lift)}>
                 <span className={styles.name}>
                   <span className={styles.liftName}>{lift.name}</span>
-                  <span className={styles.last}>{last}</span>
+                  <span className={styles.last}>{`${formatAreaName(lift.area)} · ${last}`}</span>
                 </span>
                 <svg
                   aria-hidden='true'

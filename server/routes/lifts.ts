@@ -1,6 +1,6 @@
 import express, { Router } from "express";
 import {
-  addNewLift,
+  addNewLifts,
   addNewLiftWithRecord,
   deleteLiftIfUnused,
   deleteLiftWithEverything,
@@ -10,9 +10,10 @@ import {
 const router = express.Router();
 
 // Every lift belongs to one person, so every route names the person.
-router.route("/user/:userId").get(getUserLifts).post(addNewLift);
+// POST takes { lifts: [...] }: one or more lifts, none logged yet (LIV-F10).
+router.route("/user/:userId").get(getUserLifts).post(addNewLifts);
 router.post("/with-record/user/:userId", addNewLiftWithRecord);
-// Undo on a new lift's first set: removes the lift only if it has no records.
+// Undo: removes the lift only if it has no records.
 router.delete("/:liftId/user/:userId/if-unused", deleteLiftIfUnused);
 // "Delete lift": removes the lift with all its records and targets.
 router.delete("/:liftId/user/:userId", deleteLiftWithEverything);
