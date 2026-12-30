@@ -47,6 +47,7 @@ export default function WorkoutSection({ liftId, records, plan, hasPlanLoadFaile
       <Link
         to='/lift/$liftId/workout'
         params={{ liftId }}
+        search={resumeOffer ? { carryOn: true } : {}}
         className={cx(shared.button, resumeOffer ? shared.primaryButton : shared.outlineButton, styles.start)}
       >
         {resumeOffer ? `Carry on with set ${resumeOffer.setNumber}` : "Start workout"}

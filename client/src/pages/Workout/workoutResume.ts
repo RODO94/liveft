@@ -164,3 +164,12 @@ export const describeResumeOffer = (offer: ResumeOffer): string => {
   const last = offer.loggedSets[offer.loggedSets.length - 1];
   return `${offer.loggedSets.length} of ${formatSets(offer.plan.sets)} logged, ${last.weight} kg for ${formatReps(last.reps)}`;
 };
+
+export interface WorkoutSearch {
+  carryOn?: true;
+}
+
+// Set by the lift page's "Carry on" link, so that person is not asked twice.
+// Anything but exactly true is ignored.
+export const readWorkoutSearch = (search: Record<string, unknown>): WorkoutSearch =>
+  search.carryOn === true || search.carryOn === "true" ? { carryOn: true } : {};

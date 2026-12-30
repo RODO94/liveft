@@ -6,6 +6,7 @@ import {
   findResumeOffer,
   isProgressStale,
   parseWorkoutProgress,
+  readWorkoutSearch,
   restoreRest,
   STALE_AFTER_MS,
   WorkoutProgress,
@@ -164,5 +165,18 @@ describe("findResumeOffer", () => {
 
   it("offers nothing when every record is gone", () => {
     expect(findResumeOffer(progress(), [], NOW)).toBeNull();
+  });
+});
+
+describe("readWorkoutSearch", () => {
+  it("reads the carry on flag", () => {
+    expect(readWorkoutSearch({ carryOn: true })).toEqual({ carryOn: true });
+    expect(readWorkoutSearch({ carryOn: "true" })).toEqual({ carryOn: true });
+  });
+
+  it("ignores anything else", () => {
+    expect(readWorkoutSearch({})).toEqual({});
+    expect(readWorkoutSearch({ carryOn: false })).toEqual({});
+    expect(readWorkoutSearch({ carryOn: "yes" })).toEqual({});
   });
 });

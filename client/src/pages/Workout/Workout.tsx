@@ -1,4 +1,4 @@
-import { Link, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { findCelebration, formatReps, newestFirst } from "../../lifts/liftMaths";
 import { useLiftStore } from "../../store/liftStore";
@@ -32,6 +32,8 @@ const signalRestOver = (): void => {
 // Every set is logged as it is done, as an ordinary record (LIV-K1).
 export default function Workout() {
   const { liftId } = useParams({ from: "/lift/$liftId_/workout" });
+  const { carryOn: isCarryOnRequested } = useSearch({ from: "/lift/$liftId_/workout" });
+  const navigate = useNavigate();
   const {
     recordsForOneLift,
     currentLift,
@@ -100,6 +102,18 @@ export default function Workout() {
     timer.restoreRest(offer.rest);
     goTo(offer.rest.kind === "none" ? "set" : "rest");
   };
+
+  // Arriving from the lift page's "Carry on" link already answers the question,
+  // so asking again would be the same question twice (CORE-05). The flag is then
+  // stripped, so a reload asks.
+  const isCarryingOnAtOnce = Boolean(isCarryOnRequested && resumeOffer && !isResumeAnswered);
+  useEffect(() => {
+    if (!isCarryOnRequested) return;
+    if (isCarryingOnAtOnce && resumeOffer) carryOn(resumeOffer);
+    navigate({ to: ".", search: {}, replace: true });
+    // Runs once on arrival, with the offer read then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const startAgain = () => {
     forgetWorkoutProgress(liftId);
@@ -211,7 +225,7 @@ export default function Workout() {
 
   return (
     <div className={styles.page} data-theme='red' data-surface='gradient'>
-      {screen === "plan" && resumeOffer && !isResumeAnswered && (
+      {screen === "plan" && resumeOffer && !isResumeAnswered && !isCarryOnRequested && (
         <ResumeScreen
           liftId={liftId}
           liftName={liftName}
@@ -220,7 +234,7 @@ export default function Workout() {
           onStartAgain={startAgain}
         />
       )}
-      {screen === "plan" && !(resumeOffer && !isResumeAnswered) && (
+      {screen === "plan" && !(resumeOffer && !isResumeAnswered) && !isCarryingOnAtOnce && (
         <PlanScreen
           liftId={liftId}
           liftName={liftName}
