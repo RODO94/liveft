@@ -4,6 +4,8 @@ import { Lift, LiftRecord, UserLiftTarget } from "../types/lifts";
 const requests = vi.hoisted(() => ({
   getUserLifts: vi.fn(),
   deleteLiftWithEverything: vi.fn(),
+  addNewLiftRecord: vi.fn(),
+  deleteLiftRecord: vi.fn(),
 }));
 
 vi.mock("../requests/lifts", () => ({
@@ -13,8 +15,8 @@ vi.mock("../requests/lifts", () => ({
   deleteLiftWithEverything: requests.deleteLiftWithEverything,
 }));
 vi.mock("../requests/liftRecords", () => ({
-  addNewLiftRecord: vi.fn(),
-  deleteLiftRecord: vi.fn(),
+  addNewLiftRecord: requests.addNewLiftRecord,
+  deleteLiftRecord: requests.deleteLiftRecord,
   getUserLiftRecords: vi.fn().mockResolvedValue({ success: true, data: [] }),
   updateLiftRecord: vi.fn(),
 }));
@@ -99,5 +101,42 @@ describe("deleteOwnLift", () => {
     expect(state.ownLifts).toEqual([squat, bench]);
     expect(state.targetsByLiftId).toEqual({ [squat.id]: target });
     expect(state.homeNotice).toBe("");
+  });
+});
+
+describe("undoLastLogged (LIV-L5)", () => {
+  const logSquat = async () => {
+    requests.addNewLiftRecord.mockResolvedValue({
+      success: true,
+      data: { id: "new-set", message: "ok" },
+    });
+    await useLiftStore.getState().logRecord(squat.id, { weight: 90, reps: 5 });
+  };
+
+  it("offers Undo after logging, and Undo deletes the set just logged", async () => {
+    await logSquat();
+    expect(useLiftStore.getState().loggedRecord?.id).toBe("new-set");
+
+    requests.deleteLiftRecord.mockResolvedValue({ success: true, data: {} });
+    await useLiftStore.getState().undoLastLogged();
+    const state = useLiftStore.getState();
+    expect(requests.deleteLiftRecord).toHaveBeenCalledWith("new-set");
+    expect(state.loggedRecord).toBeNull();
+    expect(state.notice).toBe("90 kg for 5 reps removed");
+  });
+
+  it("keeps Undo on offer when the delete fails", async () => {
+    await logSquat();
+    requests.deleteLiftRecord.mockResolvedValue({ success: false, error: { status: 500 } });
+    await useLiftStore.getState().undoLastLogged();
+    const state = useLiftStore.getState();
+    expect(state.loggedRecord?.id).toBe("new-set");
+    expect(state.hasUndoLogFailed).toBe(true);
+  });
+
+  it("is cleared when the notice closes", async () => {
+    await logSquat();
+    useLiftStore.getState().dismissNotice();
+    expect(useLiftStore.getState().loggedRecord).toBeNull();
   });
 });

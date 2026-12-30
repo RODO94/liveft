@@ -28,6 +28,7 @@ import {
 } from "../requests/liftTargets";
 
 export type LoggedSet = Pick<LiftRecord, "weight"> & { reps: number };
+type LoggedRecord = LoggedSet & Pick<LiftRecord, "id" | "liftId">;
 
 interface LiftState {
   usersLifts: LiftRecord[];
@@ -38,6 +39,10 @@ interface LiftState {
   // The last record deleted, kept so it can be restored with Undo (LIV-L5).
   deletedRecord: LiftRecord | null;
   hasRestoreFailed: boolean;
+  // The set just logged from a lift page, kept so its notice can offer Undo
+  // (LIV-L5). Cleared whenever the notice changes or closes.
+  loggedRecord: LoggedRecord | null;
+  hasUndoLogFailed: boolean;
   // The lift page could not load its lift or records (STA-01).
   hasLoadFailed: boolean;
   // The one target for the current lift (LIV-T1). Null when none is set.
@@ -84,6 +89,8 @@ interface LiftState {
   ) => Promise<boolean>;
   deleteRecord: (record: LiftRecord) => Promise<boolean>;
   restoreDeletedRecord: () => Promise<void>;
+  // Undo from the lift page's notice: deletes the set `logRecord` just saved.
+  undoLastLogged: () => Promise<void>;
   // Deletes the lift with all its sets and its target. It cannot be undone.
   deleteOwnLift: (lift: Lift) => Promise<boolean>;
   dismissNotice: () => void;
@@ -96,6 +103,8 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
   currentLift: null,
   deletedRecord: null,
   hasRestoreFailed: false,
+  loggedRecord: null,
+  hasUndoLogFailed: false,
   hasLoadFailed: false,
   currentTarget: null,
   hasTargetLoadFailed: false,
@@ -229,6 +238,8 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     set({
       deletedRecord: null,
       hasRestoreFailed: false,
+      loggedRecord: { id: response.data.id, liftId, weight, reps },
+      hasUndoLogFailed: false,
       celebration: findCelebration(existing, weight, reps),
       notice: beaten.length
         ? `New max for ${formatBeatenReps(beaten)}: ${weight} kg`
@@ -254,6 +265,8 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       ownLifts: [...get().ownLifts, lift],
       deletedRecord: null,
       hasRestoreFailed: false,
+      loggedRecord: null,
+      hasUndoLogFailed: false,
       notice: `${lift.name} added`,
       celebration: null,
     });
@@ -286,7 +299,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       console.error(response.error);
       return false;
     }
-    set({ deletedRecord: null, hasRestoreFailed: false, notice: "Changes saved", celebration: null });
+    set({ deletedRecord: null, hasRestoreFailed: false, loggedRecord: null, hasUndoLogFailed: false, notice: "Changes saved", celebration: null });
     await get().refreshStore(record.liftId);
     return true;
   },
@@ -327,6 +340,8 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       currentTarget: { ...target, id: savedId },
       deletedRecord: null,
       hasRestoreFailed: false,
+      loggedRecord: null,
+      hasUndoLogFailed: false,
       notice: "Target saved",
       celebration: null,
     });
@@ -343,7 +358,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       console.error(response.error);
       return false;
     }
-    set({ deletedRecord: record, hasRestoreFailed: false, notice: "", celebration: null });
+    set({ deletedRecord: record, hasRestoreFailed: false, loggedRecord: null, hasUndoLogFailed: false, notice: "", celebration: null });
     await get().refreshStore(record.liftId);
     return true;
   },
@@ -365,8 +380,28 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       set({ hasRestoreFailed: true });
       return;
     }
-    set({ deletedRecord: null, hasRestoreFailed: false, notice: `${deletedRecord.liftName} restored`, celebration: null });
+    set({ deletedRecord: null, hasRestoreFailed: false, loggedRecord: null, hasUndoLogFailed: false, notice: `${deletedRecord.liftName} restored`, celebration: null });
     await refreshStore(liftId);
+  },
+  undoLastLogged: async () => {
+    const { loggedRecord, undoLoggedRecord } = get();
+    if (!loggedRecord) return;
+
+    const { isUndone } = await undoLoggedRecord(
+      loggedRecord.liftId,
+      loggedRecord.id,
+      false
+    );
+    if (!isUndone) {
+      set({ hasUndoLogFailed: true });
+      return;
+    }
+    set({
+      loggedRecord: null,
+      hasUndoLogFailed: false,
+      notice: `${loggedRecord.weight} kg for ${formatReps(loggedRecord.reps)} removed`,
+      celebration: null,
+    });
   },
   // Permanent, so there is no Undo and no deletedRecord (LIV-L5, owner-approved
   // exception LIV-L7). On success the lift is gone from every list in the store.
@@ -390,6 +425,8 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       // clears them when the lift changes.
       deletedRecord: null,
       hasRestoreFailed: false,
+      loggedRecord: null,
+      hasUndoLogFailed: false,
       notice: "",
       celebration: null,
       homeNotice: `${lift.name} deleted`,
@@ -401,6 +438,8 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     set({
       deletedRecord: null,
       hasRestoreFailed: false,
+      loggedRecord: null,
+      hasUndoLogFailed: false,
       notice: "",
       celebration: null,
     }),

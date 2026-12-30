@@ -14,6 +14,9 @@ export default function LiftNotice() {
     notice,
     celebration,
     restoreDeletedRecord,
+    loggedRecord,
+    hasUndoLogFailed,
+    undoLastLogged,
     dismissNotice,
   } = useLiftStore();
 
@@ -24,7 +27,9 @@ export default function LiftNotice() {
     ? hasRestoreFailed
       ? `Could not restore the ${recordName}. Check your connection, then try again.`
       : `${recordName} deleted`
-    : notice;
+    : loggedRecord && hasUndoLogFailed
+      ? `Could not undo the ${loggedRecord.weight} kg set. Check your connection, then try again.`
+      : notice;
 
   return (
     <div
@@ -49,12 +54,24 @@ export default function LiftNotice() {
               {hasRestoreFailed ? "Try again" : "Undo"}
             </button>
           ) : (
-            <button
-              type='button'
-              className={cx(styles.action, styles.close)}
-              onClick={dismissNotice}>
-              Close
-            </button>
+            // LIV-L5: a set logged here can be taken back, and the message
+            // can still be closed.
+            <span className={styles.actions}>
+              {loggedRecord && (
+                <button
+                  type='button'
+                  className={cx(styles.action, styles.undo)}
+                  onClick={undoLastLogged}>
+                  {hasUndoLogFailed ? "Try again" : "Undo"}
+                </button>
+              )}
+              <button
+                type='button'
+                className={cx(styles.action, styles.close)}
+                onClick={dismissNotice}>
+                Close
+              </button>
+            </span>
           )}
         </div>
       )}
