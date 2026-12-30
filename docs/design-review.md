@@ -74,7 +74,7 @@ Rule IDs refer to `docs/design-rules/`. Liveft's own rules are in `docs/design-r
 
 ## Not design, but worth doing
 
-- [ ] **Add `jsdom` to the client's dev dependencies.** `client/vitest.config.ts` uses it, but no `package.json` lists it, so the client tests fail after a fresh install.
+- [x] **Add `jsdom` to the client's dev dependencies.** `client/vitest.config.ts` uses it, but no `package.json` lists it, so the client tests fail after a fresh install.
 - [ ] **Confirm the last step in `server/scripts/README.md` has run.** It makes an owner required for every lift. Ask Rory before touching the live database.
 
 ## Keep as it is
