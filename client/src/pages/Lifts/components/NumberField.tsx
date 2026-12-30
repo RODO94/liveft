@@ -1,16 +1,49 @@
-import Box from "@mui/material/Box";
-import { colours } from "../styles";
+import styled from "styled-components";
+import { tokens } from "../../../ui/tokens";
 
-const stepButtonSx = {
-  width: 56,
-  height: 56,
-  border: 0,
-  borderRadius: 1,
-  bgcolor: colours.stepButton,
-  color: colours.navy,
-  fontSize: 24,
-  cursor: "pointer",
-} as const;
+const Label = styled.label`
+  font-weight: 600;
+`;
+
+const ErrorText = styled.p`
+  margin: ${tokens.spaceXs} 0 0;
+  color: ${tokens.colorTextDanger};
+  font-weight: 500;
+`;
+
+const Row = styled.div`
+  display: flex;
+  gap: ${tokens.spaceSm};
+  margin-top: ${tokens.spaceSm};
+`;
+
+export const Input = styled.input<{ $hasError?: boolean }>`
+  flex: 1;
+  min-width: 0;
+  height: 56px;
+  box-sizing: border-box;
+  padding: 0 ${tokens.spaceMd};
+  border: 2px solid
+    ${({ $hasError }) =>
+      $hasError ? tokens.colorBorderDanger : tokens.colorBorderInput};
+  border-radius: ${tokens.radiusMd};
+  background: ${tokens.colorBgSurface};
+  color: ${tokens.colorTextOnSurface};
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 600;
+`;
+
+const StepButton = styled.button`
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: ${tokens.radiusMd};
+  background: ${tokens.colorBgControl};
+  color: ${tokens.colorTextOnSurface};
+  font-size: 1.5rem;
+  cursor: pointer;
+`;
 
 interface NumberFieldProps {
   id: string;
@@ -44,67 +77,29 @@ export default function NumberField({
     onChange(String(Math.max(0, (parseFloat(value) || 0) + amount)));
 
   return (
-    <Box>
-      <Box component='label' htmlFor={id} sx={{ fontWeight: 600 }}>
-        {label}
-      </Box>
-      {error && (
-        <Box
-          component='p'
-          id={errorId}
-          sx={{ m: 0, mt: 0.5, color: colours.error, fontWeight: 500 }}
-        >
-          {error}
-        </Box>
-      )}
-      <Box display='flex' gap={1} mt={1}>
-        <Box
-          component='input'
+    <div>
+      <Label htmlFor={id}>{label}</Label>
+      {error && <ErrorText id={errorId}>{error}</ErrorText>}
+      <Row>
+        <Input
           id={id}
           type='number'
           inputMode={inputMode}
           min={0}
           step={inputStep}
           value={value}
+          $hasError={Boolean(error)}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? errorId : undefined}
-          onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-            onChange(event.target.value)
-          }
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            height: 56,
-            boxSizing: "border-box",
-            px: 2,
-            border: `2px solid ${error ? colours.error : colours.inputEdge}`,
-            borderRadius: 1,
-            bgcolor: colours.text,
-            color: colours.navy,
-            font: "inherit",
-            fontSize: 24,
-            fontWeight: 600,
-          }}
+          onChange={(event) => onChange(event.target.value)}
         />
-        <Box
-          component='button'
-          type='button'
-          aria-label={lessLabel}
-          onClick={() => moveBy(-buttonStep)}
-          sx={stepButtonSx}
-        >
+        <StepButton type='button' aria-label={lessLabel} onClick={() => moveBy(-buttonStep)}>
           −
-        </Box>
-        <Box
-          component='button'
-          type='button'
-          aria-label={moreLabel}
-          onClick={() => moveBy(buttonStep)}
-          sx={stepButtonSx}
-        >
+        </StepButton>
+        <StepButton type='button' aria-label={moreLabel} onClick={() => moveBy(buttonStep)}>
           +
-        </Box>
-      </Box>
-    </Box>
+        </StepButton>
+      </Row>
+    </div>
   );
 }

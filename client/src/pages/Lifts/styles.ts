@@ -1,61 +1,61 @@
-import { SxProps, Theme } from "@mui/material/styles";
+import styled, { css } from "styled-components";
+import { tokens } from "../../ui/tokens";
 
-// Blue screen colours from LIV-V1 and LIV-V2.
-export const colours = {
-  gradient: "linear-gradient(180deg, #3454BE 0%, #15224C 55%, #0C0C0C 100%)",
-  text: "#FFFFFF",
-  textSecondary: "#DCE3F7",
-  divider: "rgba(220, 227, 247, 0.28)",
-  navy: "#15224C",
-  blue: "#3454BE",
-  black: "#0C0C0C",
-  highlight: "#FFD536",
-  error: "#B3122B",
-  inputEdge: "#5B6A9A",
-  stepButton: "#E4E9F8",
-} as const;
+export const Heading = styled.h2`
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+`;
 
-export const outlineButtonSx: SxProps<Theme> = {
-  minHeight: 44,
-  px: 2,
-  border: `1px solid ${colours.textSecondary}`,
-  borderRadius: 1,
-  bgcolor: "transparent",
-  color: colours.text,
-  font: "inherit",
-  fontWeight: 500,
-  cursor: "pointer",
-};
+export const MutedText = styled.p`
+  margin: 0;
+  color: ${tokens.colorTextMuted};
+`;
 
-export const primaryButtonSx: SxProps<Theme> = {
-  width: "100%",
-  minHeight: 56,
-  border: 0,
-  borderRadius: 1,
-  bgcolor: colours.text,
-  color: colours.navy,
-  font: "inherit",
-  fontSize: 18,
-  fontWeight: 600,
-  cursor: "pointer",
-};
+const buttonBase = css`
+  min-height: 44px;
+  padding: 0 ${tokens.spaceMd};
+  border-radius: ${tokens.radiusMd};
+  font: inherit;
+  cursor: pointer;
+  &:disabled {
+    opacity: 0.6;
+    cursor: default;
+  }
+`;
 
-export const headingSx: SxProps<Theme> = {
-  m: 0,
-  fontSize: 20,
-  fontWeight: 600,
-};
+export const OutlineButton = styled.button`
+  ${buttonBase}
+  border: 1px solid ${tokens.colorBorderDefault};
+  background: transparent;
+  color: ${tokens.colorTextDefault};
+  font-weight: 500;
+`;
 
-export const saveButtonSx = {
-  width: "100%",
-  minHeight: 56,
-  border: 0,
-  borderRadius: 1,
-  bgcolor: colours.blue,
-  color: colours.text,
-  font: "inherit",
-  fontSize: 18,
-  fontWeight: 600,
-  cursor: "pointer",
-  "&:disabled": { opacity: 0.6, cursor: "default" },
-} as const;
+// The main action on a screen: white on the gradient.
+export const PrimaryButton = styled.button`
+  ${buttonBase}
+  width: 100%;
+  min-height: 56px;
+  border: 0;
+  background: ${tokens.colorBgActionStrong};
+  color: ${tokens.colorTextOnActionStrong};
+  font-size: 1.125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+`;
+
+// The main action inside a white drawer: blue on white.
+export const SaveButton = styled(PrimaryButton)`
+  background: ${tokens.colorBgAction};
+  color: ${tokens.colorTextOnAction};
+`;
+
+export const VisuallyHidden = styled.ul`
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+`;

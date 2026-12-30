@@ -1,19 +1,48 @@
-import Box from "@mui/material/Box";
 import { useState } from "react";
+import styled from "styled-components";
+import { tokens } from "../../../ui/tokens";
 import { formatReps, weightForPercent } from "../liftMaths";
-import { colours, headingSx, outlineButtonSx } from "../styles";
+import { Heading, MutedText, OutlineButton } from "../styles";
 
 const PERCENT_STEP = 5; // LIV-W4
 
-const stepButtonSx = {
-  ...outlineButtonSx,
-  width: 48,
-  height: 48,
-  p: 0,
-  flexShrink: 0,
-  fontSize: 24,
-  lineHeight: 1,
-} as const;
+const Result = styled.output`
+  display: block;
+  margin-top: ${tokens.spaceSm};
+  font-size: 3.5rem;
+  line-height: 1.1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+`;
+
+const Explanation = styled(MutedText).attrs({ as: "label" })`
+  display: block;
+  margin-top: ${tokens.spaceSm};
+`;
+
+const Controls = styled.div`
+  display: flex;
+  align-items: center;
+  gap: ${tokens.spaceMd};
+  margin-top: ${tokens.spaceMd};
+`;
+
+const StepButton = styled(OutlineButton)`
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  flex-shrink: 0;
+  font-size: 1.5rem;
+  line-height: 1;
+`;
+
+const Slider = styled.input`
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  accent-color: ${tokens.colorBorderDefault};
+`;
 
 interface WeightToLiftProps {
   reps: number;
@@ -28,70 +57,29 @@ export default function WeightToLift({ reps, maxWeight }: WeightToLiftProps) {
     setPercent((current) => Math.min(100, Math.max(0, current + amount)));
 
   return (
-    <Box component='section' aria-labelledby='weight-to-lift'>
-      <Box component='h2' id='weight-to-lift' sx={headingSx}>
-        {`Weight to lift for ${formatReps(reps)}`}
-      </Box>
-      <Box
-        component='output'
-        htmlFor='percent'
-        sx={{
-          display: "block",
-          mt: 1,
-          fontSize: 56,
-          lineHeight: 1.1,
-          fontWeight: 600,
-          fontVariantNumeric: "tabular-nums",
-        }}
-      >
-        {`${weightForPercent(maxWeight, percent)} kg`}
-      </Box>
-      <Box
-        component='label'
-        htmlFor='percent'
-        sx={{ display: "block", mt: 1, color: colours.textSecondary }}
-      >
+    <section aria-labelledby='weight-to-lift'>
+      <Heading id='weight-to-lift'>{`Weight to lift for ${formatReps(reps)}`}</Heading>
+      <Result htmlFor='percent'>{`${weightForPercent(maxWeight, percent)} kg`}</Result>
+      <Explanation htmlFor='percent'>
         {`${percent}% of your ${reps}-rep max, ${maxWeight} kg`}
-      </Box>
-      <Box display='flex' alignItems='center' gap={2} mt={2}>
-        <Box
-          component='button'
-          type='button'
-          aria-label={`${PERCENT_STEP}% less`}
-          onClick={() => moveBy(-PERCENT_STEP)}
-          sx={stepButtonSx}
-        >
+      </Explanation>
+      <Controls>
+        <StepButton type='button' aria-label={`${PERCENT_STEP}% less`} onClick={() => moveBy(-PERCENT_STEP)}>
           −
-        </Box>
-        <Box
-          component='input'
+        </StepButton>
+        <Slider
           id='percent'
           type='range'
           min={0}
           max={100}
           step={PERCENT_STEP}
           value={percent}
-          onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-            setPercent(Number(event.target.value))
-          }
-          sx={{
-            flex: 1,
-            minWidth: 0,
-            height: 44,
-            m: 0,
-            accentColor: colours.textSecondary,
-          }}
+          onChange={(event) => setPercent(Number(event.target.value))}
         />
-        <Box
-          component='button'
-          type='button'
-          aria-label={`${PERCENT_STEP}% more`}
-          onClick={() => moveBy(PERCENT_STEP)}
-          sx={stepButtonSx}
-        >
+        <StepButton type='button' aria-label={`${PERCENT_STEP}% more`} onClick={() => moveBy(PERCENT_STEP)}>
           +
-        </Box>
-      </Box>
-    </Box>
+        </StepButton>
+      </Controls>
+    </section>
   );
 }

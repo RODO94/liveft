@@ -1,17 +1,44 @@
-import Box from "@mui/material/Box";
+import styled, { css } from "styled-components";
 import { useLiftStore } from "../../../store/liftStore";
-import { colours } from "../styles";
+import { tokens } from "../../../ui/tokens";
 
-const textButtonSx = {
-  minHeight: 44,
-  px: 2,
-  flexShrink: 0,
-  border: 0,
-  borderRadius: 1,
-  font: "inherit",
-  fontWeight: 600,
-  cursor: "pointer",
-} as const;
+const Status = styled.div<{ $hasMessage: boolean }>`
+  margin: 0 ${tokens.spaceLg} ${({ $hasMessage }) => ($hasMessage ? tokens.spaceMd : 0)};
+`;
+
+const Bar = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: ${tokens.spaceMd};
+  padding: ${tokens.spaceSm} ${tokens.spaceSm} ${tokens.spaceSm} ${tokens.spaceMd};
+  border-radius: ${tokens.radiusMd};
+  background: ${tokens.colorBgSurface};
+  color: ${tokens.colorTextOnSurface};
+`;
+
+const buttonBase = css`
+  min-height: 44px;
+  padding: 0 ${tokens.spaceMd};
+  flex-shrink: 0;
+  border: 0;
+  border-radius: ${tokens.radiusMd};
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+`;
+
+const UndoButton = styled.button`
+  ${buttonBase}
+  background: ${tokens.colorBgAction};
+  color: ${tokens.colorTextOnAction};
+`;
+
+const CloseButton = styled.button`
+  ${buttonBase}
+  background: transparent;
+  color: ${tokens.colorBgAction};
+`;
 
 // The status container is always rendered, and only its contents change,
 // so screen readers announce each message (CORE-03). It sits in the page's
@@ -35,42 +62,21 @@ export default function LiftNotice() {
     : notice;
 
   return (
-    <Box role='status' sx={{ mx: 3, mb: message ? 2 : 0 }}>
+    <Status role='status' $hasMessage={Boolean(message)}>
       {message && (
-        <Box
-          display='flex'
-          alignItems='center'
-          justifyContent='space-between'
-          gap={2}
-          py={1}
-          pr={1}
-          pl={2}
-          borderRadius={1}
-          bgcolor={colours.text}
-          color={colours.navy}
-        >
+        <Bar>
           <span>{message}</span>
           {deletedRecord ? (
-            <Box
-              component='button'
-              type='button'
-              onClick={restoreDeletedRecord}
-              sx={{ ...textButtonSx, bgcolor: colours.blue, color: colours.text }}
-            >
+            <UndoButton type='button' onClick={restoreDeletedRecord}>
               {hasRestoreFailed ? "Try again" : "Undo"}
-            </Box>
+            </UndoButton>
           ) : (
-            <Box
-              component='button'
-              type='button'
-              onClick={dismissNotice}
-              sx={{ ...textButtonSx, bgcolor: "transparent", color: colours.blue }}
-            >
+            <CloseButton type='button' onClick={dismissNotice}>
               Close
-            </Box>
+            </CloseButton>
           )}
-        </Box>
+        </Bar>
       )}
-    </Box>
+    </Status>
   );
 }

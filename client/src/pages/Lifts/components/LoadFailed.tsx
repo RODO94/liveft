@@ -1,9 +1,18 @@
-import Box from "@mui/material/Box";
-import Typography from "@mui/material/Typography";
 import { useState } from "react";
+import styled from "styled-components";
 import { useLiftStore } from "../../../store/liftStore";
-import { colours, headingSx, primaryButtonSx } from "../styles";
+import { tokens } from "../../../ui/tokens";
+import { Heading, MutedText, PrimaryButton } from "../styles";
 import { pluraliseLiftName } from "../utils";
+
+const Section = styled.section`
+  padding: ${tokens.spaceXl} ${tokens.spaceLg};
+`;
+
+const TryAgainButton = styled(PrimaryButton)`
+  width: auto;
+  padding: 0 ${tokens.spaceLg};
+`;
 
 // Failed state (STA-01): says what failed, what is safe, and offers a retry.
 export default function LoadFailed({
@@ -25,21 +34,14 @@ export default function LoadFailed({
   const things = liftName ? pluraliseLiftName(liftName) : "lifts";
 
   return (
-    <Box component='section' role='alert' px={3} py={4}>
-      <Typography component='h2' sx={headingSx}>
-        {`We could not load your ${things}`}
-      </Typography>
-      <Typography mt={1} mb={3} color={colours.textSecondary}>
+    <Section role='alert'>
+      <Heading>{`We could not load your ${things}`}</Heading>
+      <MutedText style={{ margin: `${tokens.spaceSm} 0 ${tokens.spaceLg}` }}>
         Nothing has been deleted. Check your connection, then try again.
-      </Typography>
-      <Box
-        component='button'
-        onClick={retry}
-        disabled={isRetrying}
-        sx={{ ...primaryButtonSx, width: "auto", px: 3 }}
-      >
+      </MutedText>
+      <TryAgainButton type='button' onClick={retry} disabled={isRetrying}>
         {isRetrying ? "Trying again…" : "Try again"}
-      </Box>
-    </Box>
+      </TryAgainButton>
+    </Section>
   );
 }

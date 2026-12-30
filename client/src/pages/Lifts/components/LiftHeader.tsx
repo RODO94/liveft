@@ -1,22 +1,35 @@
-import Box from "@mui/material/Box";
 import { Link } from "@tanstack/react-router";
-import { colours } from "../styles";
+import styled from "styled-components";
+import { tokens } from "../../../ui/tokens";
+
+const Header = styled.header`
+  padding: ${tokens.spaceMd} ${tokens.spaceLg} 0;
+`;
+
+const BackLink = styled(Link)`
+  display: inline-flex;
+  align-items: center;
+  gap: ${tokens.spaceSm};
+  min-height: 44px;
+  color: ${tokens.colorTextMuted};
+  text-decoration: none;
+  font-weight: 500;
+  &:hover {
+    color: ${tokens.colorTextDefault};
+  }
+`;
+
+const Title = styled.h1`
+  margin: ${tokens.spaceSm} 0 0;
+  font-size: 2rem;
+  line-height: 1.2;
+  font-weight: 600;
+`;
 
 export default function LiftHeader({ liftName }: { liftName: string }) {
   return (
-    <Box component='header' px={3} pt={2}>
-      <Link
-        to='/home'
-        style={{
-          display: "inline-flex",
-          alignItems: "center",
-          gap: 8,
-          minHeight: 44,
-          color: colours.textSecondary,
-          textDecoration: "none",
-          fontWeight: 500,
-        }}
-      >
+    <Header>
+      <BackLink to='/home'>
         <svg
           aria-hidden='true'
           width='20'
@@ -31,13 +44,8 @@ export default function LiftHeader({ liftName }: { liftName: string }) {
           <path d='M12 4l-6 6 6 6' />
         </svg>
         All lifts
-      </Link>
-      <Box
-        component='h1'
-        sx={{ m: 0, mt: 1, fontSize: 32, lineHeight: 1.2, fontWeight: 600 }}
-      >
-        {liftName}
-      </Box>
-    </Box>
+      </BackLink>
+      <Title>{liftName}</Title>
+    </Header>
   );
 }

@@ -1,4 +1,4 @@
-import Box from "@mui/material/Box";
+import styled from "styled-components";
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useLiftStore } from "../../store/liftStore";
@@ -19,7 +19,41 @@ import {
   formatReps,
   newestFirst,
 } from "./liftMaths";
-import { colours, primaryButtonSx } from "./styles";
+import { tokens } from "../../ui/tokens";
+import { PrimaryButton } from "./styles";
+
+const Page = styled.main`
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: ${tokens.colorBgPage};
+  color: ${tokens.colorTextDefault};
+  font-family: Inter, system-ui, sans-serif;
+`;
+
+const Scroller = styled.div`
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+`;
+
+const Sections = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${tokens.space2xl};
+  padding: ${tokens.spaceLg};
+`;
+
+const Footer = styled.div`
+  padding: ${tokens.spaceMd} ${tokens.spaceLg} ${tokens.spaceXl};
+  border-top: 1px solid ${tokens.colorBorderSubtle};
+  background: ${tokens.colorBgFooter};
+`;
+
+const NoRepsText = styled.p`
+  margin: 0;
+  color: ${tokens.colorTextMuted};
+`;
 
 export default function Lifts() {
   const navigate = useNavigate();
@@ -68,32 +102,15 @@ export default function Lifts() {
   })();
 
   return (
-    <Box
-      component='main'
-      sx={{
-        height: "100dvh",
-        display: "flex",
-        flexDirection: "column",
-        background: colours.gradient,
-        color: colours.text,
-        fontFamily: "Inter, system-ui, sans-serif",
-      }}
-    >
-      <Box sx={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
+    <Page>
+      <Scroller>
         <LiftHeader liftName={hasLoadFailed && !liftName ? "Lift" : liftName} />
         {hasLoadFailed ? (
           <LoadFailed liftId={liftId} liftName={liftName} />
         ) : !hasRecords ? (
           <NoLiftRecords liftName={liftName} />
         ) : (
-          <Box
-            display='flex'
-            flexDirection='column'
-            gap={5}
-            px={3}
-            pt={3}
-            pb={3}
-          >
+          <Sections>
             {selectedMax ? (
               <>
                 <MaxByReps
@@ -113,10 +130,10 @@ export default function Lifts() {
               </>
             ) : (
               // LIV-M4: older sets without reps are kept but do not count towards a max.
-              <Box component='p' sx={{ m: 0, color: colours.textSecondary }}>
+              <NoRepsText>
                 None of your sets have reps yet. Log a set with reps to see your
                 max by reps.
-              </Box>
+              </NoRepsText>
             )}
             <TargetSection
               liftName={liftName}
@@ -130,31 +147,20 @@ export default function Lifts() {
               records={records}
               repMaxes={repMaxes}
             />
-          </Box>
+          </Sections>
         )}
-      </Box>
+      </Scroller>
 
-      <Box>
+      <div>
         <LiftNotice />
         {currentLift && !hasLoadFailed && (
-          <Box
-            px={3}
-            pt={2}
-            pb={4}
-            bgcolor={colours.black}
-            borderTop={`1px solid ${colours.divider}`}
-          >
-            <Box
-              component='button'
-              type='button'
-              onClick={() => setIsLogOpen(true)}
-              sx={{ ...primaryButtonSx, fontVariantNumeric: "tabular-nums" }}
-            >
+          <Footer>
+            <PrimaryButton type='button' onClick={() => setIsLogOpen(true)}>
               {logLabel}
-            </Box>
-          </Box>
+            </PrimaryButton>
+          </Footer>
         )}
-      </Box>
+      </div>
 
       {currentLift && (
         <>
@@ -173,7 +179,6 @@ export default function Lifts() {
           />
         </>
       )}
-    </Box>
+    </Page>
   );
 }
-

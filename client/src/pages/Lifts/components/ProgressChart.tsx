@@ -1,10 +1,18 @@
-import Box from "@mui/material/Box";
+import styled from "styled-components";
 import dayjs from "dayjs";
 import { MonthlyBest } from "../liftMaths";
-import { colours, headingSx } from "../styles";
+import { tokens } from "../../../ui/tokens";
+import { Heading, MutedText, VisuallyHidden } from "../styles";
 
 const WIDTH = 342;
 const HEIGHT = 196;
+
+const Chart = styled.svg`
+  display: block;
+  width: 100%;
+  max-width: ${WIDTH}px;
+  margin-top: ${tokens.spaceMd};
+`;
 
 // Chart-plus-words: the SVG is decorative, the list says the same in text (CORE-01, CORE-02).
 export default function ProgressChart({
@@ -47,69 +55,37 @@ export default function ProgressChart({
       : `Heaviest ${liftName.toLowerCase()} for ${reps} or more reps each month, in kg`;
 
   return (
-    <Box component='section' aria-labelledby='progress'>
-      <Box component='h2' id='progress' sx={headingSx}>
-        {`Is your ${reps}-rep max going up?`}
-      </Box>
-      <Box component='p' sx={{ m: 0, mt: 0.5, color: colours.textSecondary }}>
-        {note}
-      </Box>
-      <Box
-        component='svg'
-        aria-hidden='true'
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        sx={{ display: "block", width: "100%", maxWidth: WIDTH, mt: 2 }}
-      >
+    <section aria-labelledby='progress'>
+      <Heading id='progress'>{`Is your ${reps}-rep max going up?`}</Heading>
+      <MutedText style={{ marginTop: tokens.spaceXs }}>{note}</MutedText>
+      <Chart aria-hidden='true' viewBox={`0 0 ${WIDTH} ${HEIGHT}`}>
         <polyline
           points={points.map((point) => `${point.x},${point.y}`).join(" ")}
           fill='none'
-          stroke={colours.textSecondary}
+          stroke={tokens.colorTextMuted}
           strokeWidth={3}
           strokeLinejoin='round'
           strokeLinecap='round'
         />
         {points.map((point) => (
           <g key={point.month}>
-            <circle cx={point.x} cy={point.y} r={6} fill={colours.text} />
-            <text
-              x={point.x}
-              y={point.labelY}
-              textAnchor='middle'
-              fill={colours.text}
-              fontSize={14}
-              fontWeight={600}
-            >
+            <circle cx={point.x} cy={point.y} r={6} fill={tokens.colorTextDefault} />
+            <text x={point.x} y={point.labelY} textAnchor='middle' fill={tokens.colorTextDefault} fontSize={14} fontWeight={600}>
               {point.weight}
             </text>
-            <text
-              x={point.x}
-              y={188}
-              textAnchor='middle'
-              fill={colours.textSecondary}
-              fontSize={14}
-            >
+            <text x={point.x} y={188} textAnchor='middle' fill={tokens.colorTextMuted} fontSize={14}>
               {point.name}
             </text>
           </g>
         ))}
-      </Box>
-      <Box
-        component='ul'
-        sx={{
-          position: "absolute",
-          width: 1,
-          height: 1,
-          overflow: "hidden",
-          clip: "rect(0 0 0 0)",
-          whiteSpace: "nowrap",
-        }}
-      >
+      </Chart>
+      <VisuallyHidden>
         {points.map((point) => (
           <li key={point.month}>
             {`${dayjs(`${point.month}-01`).format("MMMM YYYY")}: ${point.weight} kg`}
           </li>
         ))}
-      </Box>
-    </Box>
+      </VisuallyHidden>
+    </section>
   );
 }

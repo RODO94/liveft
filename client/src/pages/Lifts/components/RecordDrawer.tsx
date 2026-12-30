@@ -1,11 +1,10 @@
-import Box from "@mui/material/Box";
 import { useState } from "react";
 import { LiftRecord } from "../../../types/lifts";
 import { useLiftStore } from "../../../store/liftStore";
 import { findRepsError, findWeightError } from "../liftMaths";
-import { colours, saveButtonSx } from "../styles";
+import { SaveButton } from "../styles";
 import dayjs from "dayjs";
-import EditDrawer, { SaveFailedMessage } from "./EditDrawer";
+import EditDrawer, { DrawerDeleteButton, SaveFailedMessage } from "./EditDrawer";
 import NumberField from "./NumberField";
 
 interface RecordDrawerProps {
@@ -102,34 +101,16 @@ function RecordForm({
       {hasRequestFailed && (
         <SaveFailedMessage message='That did not work. Your changes are still here. Check your connection, then try again.' />
       )}
-      <Box
-        component='button'
-        type='button'
-        disabled={isBusy}
-        onClick={save}
-        sx={saveButtonSx}
-      >
+      <SaveButton type='button' disabled={isBusy} onClick={save}>
         Save changes
-      </Box>
-      <Box
-        component='button'
+      </SaveButton>
+      <DrawerDeleteButton
         type='button'
         disabled={isBusy}
         onClick={() => finish(() => deleteRecord(record))}
-        sx={{
-          alignSelf: "flex-start",
-          minHeight: 44,
-          p: 0,
-          border: 0,
-          bgcolor: "transparent",
-          color: colours.error,
-          font: "inherit",
-          fontWeight: 600,
-          cursor: "pointer",
-        }}
       >
         {`Delete this ${record.liftName.toLowerCase()}`}
-      </Box>
+      </DrawerDeleteButton>
     </>
   );
 }

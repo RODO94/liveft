@@ -1,13 +1,71 @@
-import Box from "@mui/material/Box";
 import dayjs from "dayjs";
 import { useState } from "react";
+import styled from "styled-components";
 import { LiftRecord } from "../../../types/lifts";
+import { tokens } from "../../../ui/tokens";
 import { formatReps, isRepMax, RepMax } from "../liftMaths";
+import { Heading, OutlineButton } from "../styles";
 import { pluraliseLiftName } from "../utils";
-import { colours, headingSx, outlineButtonSx } from "../styles";
 import RecordDrawer from "./RecordDrawer";
 
 const FEWER_COUNT = 5;
+
+const List = styled.ul`
+  list-style: none;
+  margin: ${tokens.spaceSm} 0 0;
+  padding: 0;
+`;
+
+const Item = styled.li`
+  border-bottom: 1px solid ${tokens.colorBorderSubtle};
+`;
+
+const RowButton = styled.button`
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: ${tokens.colorTextDefault};
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+`;
+
+const DateCell = styled.span`
+  flex: 1;
+  color: ${tokens.colorTextMuted};
+`;
+
+const WeightCell = styled.span`
+  width: 72px;
+  text-align: right;
+  font-weight: 600;
+`;
+
+const MaxCell = styled.span`
+  width: 48px;
+  text-align: right;
+  font-size: 0.875rem;
+  color: ${tokens.colorTextAccent};
+`;
+
+const RepsCell = styled.span`
+  width: 64px;
+  text-align: right;
+`;
+
+const Chevron = styled.svg`
+  margin-left: 12px;
+  flex-shrink: 0;
+`;
+
+const ShowMoreButton = styled(OutlineButton)`
+  margin-top: ${tokens.spaceMd};
+`;
 
 interface RecentLiftsProps {
   liftName: string;
@@ -28,87 +86,52 @@ export default function RecentLifts({
   const things = pluraliseLiftName(liftName);
 
   return (
-    <Box component='section' aria-labelledby='recent'>
-      <Box component='h2' id='recent' sx={headingSx}>
-        {`Recent ${things}`}
-      </Box>
-      <Box component='ul' sx={{ listStyle: "none", m: 0, mt: 1, p: 0 }}>
+    <section aria-labelledby='recent'>
+      <Heading id='recent'>{`Recent ${things}`}</Heading>
+      <List>
         {shown.map((record) => {
           const isMax = isRepMax(record, repMaxes);
           const date = dayjs(record.date).format("D MMM YYYY");
           const reps = record.reps ? formatReps(record.reps) : "No reps";
           return (
-            <Box
-              component='li'
-              key={record.id}
-              sx={{ borderBottom: `1px solid ${colours.divider}` }}
-            >
-              <Box
-                component='button'
+            <Item key={record.id}>
+              <RowButton
                 type='button'
                 aria-label={`Edit ${date}, ${record.weight} kg${record.reps ? `, ${reps}` : ""}${isMax ? ", max" : ""}`}
                 onClick={() => {
                   setEditedRecord(record);
                   setIsDrawerOpen(true);
                 }}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  width: "100%",
-                  minHeight: 56,
-                  p: 0,
-                  border: 0,
-                  bgcolor: "transparent",
-                  color: colours.text,
-                  font: "inherit",
-                  textAlign: "left",
-                  cursor: "pointer",
-                  fontVariantNumeric: "tabular-nums",
-                }}
               >
-                <span style={{ flex: 1, color: colours.textSecondary }}>{date}</span>
-                <span style={{ width: 72, textAlign: "right", fontWeight: 600 }}>
-                  {`${record.weight} kg`}
-                </span>
-                <span
-                  style={{
-                    width: 48,
-                    textAlign: "right",
-                    fontSize: 14,
-                    color: colours.highlight,
-                  }}
-                >
-                  {isMax ? "Max" : ""}
-                </span>
-                <span style={{ width: 64, textAlign: "right" }}>{reps}</span>
-                <svg
+                <DateCell>{date}</DateCell>
+                <WeightCell>{`${record.weight} kg`}</WeightCell>
+                <MaxCell>{isMax ? "Max" : ""}</MaxCell>
+                <RepsCell>{reps}</RepsCell>
+                <Chevron
                   aria-hidden='true'
                   width='20'
                   height='20'
                   viewBox='0 0 20 20'
                   fill='none'
-                  stroke={colours.textSecondary}
+                  stroke={tokens.colorTextMuted}
                   strokeWidth='2'
                   strokeLinecap='round'
                   strokeLinejoin='round'
-                  style={{ marginLeft: 12 }}
                 >
                   <path d='M8 5l5 5-5 5' />
-                </svg>
-              </Box>
-            </Box>
+                </Chevron>
+              </RowButton>
+            </Item>
           );
         })}
-      </Box>
+      </List>
       {records.length > FEWER_COUNT && (
-        <Box
-          component='button'
+        <ShowMoreButton
           type='button'
           onClick={() => setIsShowingAll((current) => !current)}
-          sx={{ ...outlineButtonSx, mt: 2 }}
         >
           {isShowingAll ? "Show fewer" : `Show all ${records.length} ${things}`}
-        </Box>
+        </ShowMoreButton>
       )}
       <RecordDrawer
         record={editedRecord}
@@ -116,6 +139,6 @@ export default function RecentLifts({
         onClose={() => setIsDrawerOpen(false)}
         onExited={() => setEditedRecord(null)}
       />
-    </Box>
+    </section>
   );
 }

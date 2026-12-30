@@ -1,7 +1,26 @@
-import Box from "@mui/material/Box";
 import dayjs from "dayjs";
+import styled from "styled-components";
 import { UserLiftTarget } from "../../../types/lifts";
-import { colours, headingSx, outlineButtonSx } from "../styles";
+import { tokens } from "../../../ui/tokens";
+import { Heading, MutedText, OutlineButton } from "../styles";
+
+const Track = styled.div`
+  height: 12px;
+  margin-top: 12px;
+  border: 1px solid ${tokens.colorBorderDefault};
+  border-radius: 6px;
+  overflow: hidden;
+`;
+
+const Fill = styled.div<{ $fraction: number }>`
+  height: 100%;
+  width: ${({ $fraction }) => $fraction * 100}%;
+  background: ${tokens.colorTextDefault};
+`;
+
+const ChangeButton = styled(OutlineButton)`
+  margin-top: ${tokens.spaceMd};
+`;
 
 interface TargetSectionProps {
   liftName: string;
@@ -23,66 +42,44 @@ export default function TargetSection({
   // Partial state (STA-06): never show 0 when the target is unknown.
   if (hasTargetLoadFailed) {
     return (
-      <Box component='section' aria-labelledby='target'>
-        <Box component='h2' id='target' sx={headingSx}>
-          Target
-        </Box>
-        <Box component='p' role='alert' sx={{ m: 0, mt: 1, color: colours.textSecondary }}>
+      <section aria-labelledby='target'>
+        <Heading id='target'>Target</Heading>
+        <MutedText role='alert' style={{ marginTop: tokens.spaceSm }}>
           We could not load your target. Reload the page to try again.
-        </Box>
-      </Box>
+        </MutedText>
+      </section>
     );
   }
 
   return (
-    <Box component='section' aria-labelledby='target'>
-      <Box component='h2' id='target' sx={headingSx}>
+    <section aria-labelledby='target'>
+      <Heading id='target'>
         {target ? `Target: ${target.weight} kg` : "No target yet"}
-      </Box>
+      </Heading>
       {target ? (
         <>
-          <Box
-            aria-hidden='true'
-            sx={{
-              height: 12,
-              mt: 1.5,
-              border: `1px solid ${colours.textSecondary}`,
-              borderRadius: "6px",
-              overflow: "hidden",
-            }}
-          >
-            <Box
-              sx={{
-                height: "100%",
-                width: `${Math.min(1, heaviestWeight / target.weight) * 100}%`,
-                bgcolor: colours.text,
-              }}
-            />
-          </Box>
-          <Box component='p' sx={{ m: 0, mt: 1.5 }}>
+          <Track aria-hidden='true'>
+            <Fill $fraction={Math.min(1, heaviestWeight / target.weight)} />
+          </Track>
+          <p style={{ margin: `12px 0 0` }}>
             {`${
               heaviestWeight >= target.weight
                 ? "You have reached your target."
                 : `${target.weight - heaviestWeight} kg to go.`
             } Your heaviest ${name} is ${heaviestWeight} kg.`}
-          </Box>
-          <Box component='p' sx={{ m: 0, mt: 0.5, color: colours.textSecondary }}>
+          </p>
+          <MutedText style={{ marginTop: tokens.spaceXs }}>
             {`Reach it by ${dayjs(target.date).format("D MMM YYYY")}`}
-          </Box>
+          </MutedText>
         </>
       ) : (
-        <Box component='p' sx={{ m: 0, mt: 1, color: colours.textSecondary }}>
+        <MutedText style={{ marginTop: tokens.spaceSm }}>
           {`Set a weight and a date to work towards. Your heaviest ${name} is ${heaviestWeight} kg.`}
-        </Box>
+        </MutedText>
       )}
-      <Box
-        component='button'
-        type='button'
-        onClick={onChange}
-        sx={{ ...outlineButtonSx, mt: 2 }}
-      >
+      <ChangeButton type='button' onClick={onChange}>
         {target ? "Change target" : "Set a target"}
-      </Box>
-    </Box>
+      </ChangeButton>
+    </section>
   );
 }

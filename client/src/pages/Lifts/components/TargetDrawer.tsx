@@ -1,12 +1,31 @@
-import Box from "@mui/material/Box";
+import styled from "styled-components";
 import { useState } from "react";
 import dayjs from "dayjs";
 import { UserLiftTarget } from "../../../types/lifts";
 import { useLiftStore } from "../../../store/liftStore";
 import { findWeightError } from "../liftMaths";
-import { colours, saveButtonSx } from "../styles";
+import { tokens } from "../../../ui/tokens";
+import { SaveButton } from "../styles";
 import EditDrawer, { SaveFailedMessage } from "./EditDrawer";
-import NumberField from "./NumberField";
+import NumberField, { Input } from "./NumberField";
+
+const DateLabel = styled.label`
+  font-weight: 600;
+`;
+
+const DateError = styled.p`
+  margin: ${tokens.spaceXs} 0 0;
+  color: ${tokens.colorTextDanger};
+  font-weight: 500;
+`;
+
+const DateInput = styled(Input)`
+  display: block;
+  width: 100%;
+  margin-top: ${tokens.spaceSm};
+  font-size: 1.125rem;
+  font-weight: 500;
+`;
 
 interface TargetDrawerProps {
   liftId: string;
@@ -88,59 +107,28 @@ function TargetForm({
           setWeightError(null);
         }}
       />
-      <Box>
-        <Box component='label' htmlFor='target-date' sx={{ fontWeight: 600 }}>
-          Target date
-        </Box>
-        {dateError && (
-          <Box
-            component='p'
-            id='target-date-error'
-            sx={{ m: 0, mt: 0.5, color: colours.error, fontWeight: 500 }}
-          >
-            {dateError}
-          </Box>
-        )}
-        <Box
-          component='input'
+      <div>
+        <DateLabel htmlFor='target-date'>Target date</DateLabel>
+        {dateError && <DateError id='target-date-error'>{dateError}</DateError>}
+        <DateInput
           id='target-date'
           type='date'
           value={date}
+          $hasError={Boolean(dateError)}
           aria-invalid={Boolean(dateError)}
           aria-describedby={dateError ? "target-date-error" : undefined}
-          onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+          onChange={(event) => {
             setDate(event.target.value);
             setDateError(null);
           }}
-          sx={{
-            display: "block",
-            width: "100%",
-            height: 56,
-            boxSizing: "border-box",
-            mt: 1,
-            px: 2,
-            border: `2px solid ${dateError ? colours.error : colours.inputEdge}`,
-            borderRadius: 1,
-            bgcolor: colours.text,
-            color: colours.navy,
-            font: "inherit",
-            fontSize: 18,
-            fontWeight: 500,
-          }}
         />
-      </Box>
+      </div>
       {hasRequestFailed && (
         <SaveFailedMessage message='The target was not saved. Your changes are still here. Check your connection, then try again.' />
       )}
-      <Box
-        component='button'
-        type='button'
-        disabled={isBusy}
-        onClick={save}
-        sx={saveButtonSx}
-      >
+      <SaveButton type='button' disabled={isBusy} onClick={save}>
         Save target
-      </Box>
+      </SaveButton>
     </>
   );
 }
