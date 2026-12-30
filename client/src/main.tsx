@@ -15,7 +15,7 @@ const router = createRouter({
   // LIV-A1: every navigation is a page transition, in the right direction.
   defaultViewTransition: {
     types: ({ fromLocation, toLocation }) => [
-      directionBetween(fromLocation?.pathname ?? "/", toLocation.pathname),
+      directionBetween(fromLocation ?? { pathname: "/" }, toLocation),
     ],
   },
 });

@@ -1,15 +1,16 @@
+import { useNavigate, useRouter, useRouterState, useSearch } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { newestFirst } from "../../lifts/liftMaths";
 import { useLiftStore } from "../../store/liftStore";
-import { Lift } from "../../types/lifts";
+import { Lift, LiftRecord } from "../../types/lifts";
 import { cx } from "../../ui/cx";
-import { startPageTransition } from "../../ui/pageTransition";
 import shared from "../../ui/shared.module.css";
 import LoggedStep from "./components/LoggedStep";
 import NewLift from "./components/NewLift";
 import PickLift from "./components/PickLift";
 import SetStep from "./components/SetStep";
 import StepLayout, { BackToAllLifts, StepHeading } from "./components/StepLayout";
+import { LogSearch, LogStepName } from "./logSteps";
 import { LogLift, LogResult } from "./logTypes";
 import { buildPickRows } from "./pickRows";
 import styles from "./Log.module.css";
@@ -28,40 +29,107 @@ type Step =
 
 const existingLift = (lift: Lift): LogLift => ({ ...lift, isNew: false });
 
+// Reads the step from the URL. A URL that no longer makes sense, such as a
+// lift that has gone, shows "Which lift?".
+const findStep = (
+  search: LogSearch,
+  logged: LogResult | undefined,
+  ownLifts: Lift[],
+  lastSetFor: (liftId: string) => LiftRecord | undefined,
+  newLiftId: string
+): Step => {
+  const ownLift = ownLifts.find((lift) => lift.id === search.lift);
+  if (search.step === "new") return { name: "new", typedName: search.name ?? "" };
+  if (search.step === "set" && (ownLift || search.name)) {
+    const lift = ownLift
+      ? existingLift(ownLift)
+      : { id: newLiftId, name: search.name ?? "", isNew: true };
+    // LIV-L2: start from the last set for that lift.
+    const last = lastSetFor(lift.id);
+    return {
+      name: "set",
+      lift,
+      cameFromNew: !ownLift,
+      weight: search.weight ?? (last ? String(last.weight) : ""),
+      reps: search.reps ?? (last?.reps ? String(last.reps) : ""),
+    };
+  }
+  if (search.step === "done" && ownLift && logged) {
+    return { name: "done", lift: existingLift(ownLift), logged };
+  }
+  return { name: "pick" };
+};
+
 // Log a set: which lift, weight and reps, confirmation (LIV-L1). A new lift
 // has its own name step and is saved only with its first set (LIV-L4).
+// Each step is a history entry, so Back and Forward move one step (NAV-08).
 export default function Log() {
   const { ownLifts, usersLifts, hasLoadFailed, loadLogPage } = useLiftStore();
-  const [step, setStep] = useState<Step>({ name: "pick" });
+  const search = useSearch({ from: "/log" });
+  const { logged, stepBefore } = useRouterState({
+    select: (state) => state.location.state,
+  });
+  const navigate = useNavigate({ from: "/log" });
+  const router = useRouter();
   const [isRetrying, setIsRetrying] = useState(false);
 
   const rows = useMemo(
     () => buildPickRows(ownLifts, usersLifts),
     [ownLifts, usersLifts]
   );
-
-  // LIV-A1: each step slides in over the last; going back slides it away.
-  const goTo = (next: Step, nextDirection: "over" | "back" = "over") =>
-    startPageTransition(nextDirection === "back" ? "back" : "forward", () =>
-      setStep(next)
-    );
+  // A new lift's id is made here and sent with its first set (LIV-L4).
+  const newLiftName = search.name;
+  const newLiftId = useMemo(() => newLiftName && crypto.randomUUID(), [newLiftName]) || "";
 
   const recordsFor = (liftId: string) =>
     newestFirst(usersLifts.filter((record) => record.liftId === liftId));
+  const step = findStep(
+    search,
+    logged,
+    ownLifts,
+    (liftId) => recordsFor(liftId)[0],
+    newLiftId
+  );
 
-  // LIV-L2: start from the last set for that lift.
-  const openSet = (lift: LogLift, cameFromNew: boolean, nextDirection: "over" | "back" = "over") => {
-    const last = recordsFor(lift.id)[0];
-    goTo(
-      {
-        name: "set",
-        lift,
-        cameFromNew,
-        weight: last ? String(last.weight) : "",
-        reps: last?.reps ? String(last.reps) : "",
-      },
-      nextDirection
+  // Moves forward to a later step, as a new history entry. The page
+  // transition's direction comes from the steps' order (LIV-A1).
+  const pushStep = (next: LogSearch) =>
+    navigate({ search: next, state: { stepBefore: step.name } });
+
+  // Swaps this history entry for another step, so Back skips the step being
+  // left. Used after logging, so Back never offers the same set again.
+  const replaceStep = (next: LogSearch, nextLogged?: LogResult) =>
+    navigate({
+      search: next,
+      replace: true,
+      state: { stepBefore, logged: nextLogged },
+    });
+
+  // Keeps what is typed in this history entry, so Back then Forward, or a
+  // reload, brings it back (NAV-13). No transition: the step is the same.
+  const keepTyped = (typed: LogSearch) => {
+    const isSame = Object.entries(typed).every(
+      ([key, value]) => search[key as keyof LogSearch] === value
     );
+    if (isSame) return Promise.resolve();
+    return navigate({
+      search: { ...search, ...typed },
+      replace: true,
+      state: { stepBefore, logged },
+      viewTransition: false,
+      resetScroll: false,
+    });
+  };
+
+  // An in-app Back button goes back through history when the entry before
+  // is the step it names, so the phone's Forward still works. Otherwise,
+  // such as after a reload of a shared link, it replaces this entry (NAV-14).
+  const backTo = (target: LogStepName, next: LogSearch) => {
+    if (stepBefore === target && router.history.canGoBack()) {
+      router.history.back();
+    } else {
+      replaceStep(next);
+    }
   };
 
   if (hasLoadFailed) {
@@ -104,19 +172,20 @@ export default function Log() {
       {step.name === "pick" && (
         <PickLift
           rows={rows}
-          onPick={(lift) => openSet(existingLift(lift), false)}
-          onNew={() => goTo({ name: "new", typedName: "" })}
+          onPick={(lift) => pushStep({ step: "set", lift: lift.id })}
+          onNew={() => pushStep({ step: "new" })}
         />
       )}
       {step.name === "new" && (
         <NewLift
           initialName={step.typedName}
           ownLifts={ownLifts}
-          onBack={() => goTo({ name: "pick" }, "back")}
-          onContinue={(name) =>
-            openSet({ id: crypto.randomUUID(), name, isNew: true }, true)
-          }
-          onPickMatch={(lift) => openSet(existingLift(lift), false)}
+          onBack={() => backTo("pick", {})}
+          onContinue={async (name) => {
+            await keepTyped({ name });
+            pushStep({ step: "set", name });
+          }}
+          onPickMatch={(lift) => pushStep({ step: "set", lift: lift.id })}
         />
       )}
       {step.name === "set" && (
@@ -127,13 +196,14 @@ export default function Log() {
           initialWeight={step.weight}
           initialReps={step.reps}
           cameFromNew={step.cameFromNew}
+          onTyped={(weight, reps) => keepTyped({ weight, reps })}
           onBack={() =>
             step.cameFromNew
-              ? goTo({ name: "new", typedName: step.lift.name }, "back")
-              : goTo({ name: "pick" }, "back")
+              ? backTo("new", { step: "new", name: step.lift.name })
+              : backTo("pick", {})
           }
-          onLogged={(logged) =>
-            goTo({ name: "done", lift: { ...step.lift, isNew: false }, logged })
+          onLogged={(result) =>
+            replaceStep({ step: "done", lift: step.lift.id }, result)
           }
         />
       )}
@@ -141,23 +211,19 @@ export default function Log() {
         <LoggedStep
           lift={step.lift}
           logged={step.logged}
-          onPickAnother={() => goTo({ name: "pick" }, "back")}
-          onLogAnother={() => openSet(step.lift, false, "back")}
+          onPickAnother={() => backTo("pick", {})}
+          onLogAnother={() => replaceStep({ step: "set", lift: step.lift.id })}
           // Undo on a new lift's first set removes the lift too, so go back to
           // its name. If something else now uses the lift it stays (LIV-L5).
           onUndone={(isLiftRemoved) =>
             isLiftRemoved
-              ? goTo({ name: "new", typedName: step.lift.name }, "back")
-              : goTo(
-                  {
-                    name: "set",
-                    lift: { ...step.lift, isNew: false },
-                    cameFromNew: false,
-                    weight: String(step.logged.weight),
-                    reps: String(step.logged.reps),
-                  },
-                  "back"
-                )
+              ? replaceStep({ step: "new", name: step.lift.name })
+              : replaceStep({
+                  step: "set",
+                  lift: step.lift.id,
+                  weight: String(step.logged.weight),
+                  reps: String(step.logged.reps),
+                })
           }
         />
       )}

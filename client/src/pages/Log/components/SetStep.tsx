@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   describeMaxHint,
   findCelebration,
@@ -21,6 +21,8 @@ interface SetStepProps {
   initialWeight: string;
   initialReps: string;
   cameFromNew: boolean;
+  // Called as the weight and reps change, so they can be kept (NAV-13).
+  onTyped: (weight: string, reps: string) => void;
   onBack: () => void;
   onLogged: (logged: LogResult) => void;
 }
@@ -32,6 +34,7 @@ export default function SetStep({
   initialWeight,
   initialReps,
   cameFromNew,
+  onTyped,
   onBack,
   onLogged,
 }: SetStepProps) {
@@ -39,6 +42,10 @@ export default function SetStep({
   const draft = useSetDraft(initialWeight, initialReps);
   const [hasFailed, setHasFailed] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
+
+  useEffect(() => {
+    onTyped(draft.weight, draft.reps);
+  }, [draft.weight, draft.reps, onTyped]);
 
   const last = records[0];
   const lastText = last
