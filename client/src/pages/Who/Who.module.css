@@ -5,6 +5,10 @@
   background: var(--color-bg-page);
   color: var(--color-text-default);
   font-family: Inter, system-ui, sans-serif;
+  /* Centre the content in a column on wide screens; the background stays
+     full width (RSP-02). */
+  box-sizing: border-box;
+  padding-inline: max(0px, calc((100% - var(--size-content-max)) / 2));
 }
 
 .header {

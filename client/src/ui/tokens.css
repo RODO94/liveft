@@ -54,6 +54,9 @@
   --space-lg: 24px;
   --space-xl: 32px;
   --space-2xl: 48px;
+  /* The widest a page's content gets. Past it the background carries on but
+     the content stays in a centred column (RSP-02). */
+  --size-content-max: 40rem;
   /* Motion (LIV-A1 to LIV-A5, MOT-09). Durations from the overrides table. */
   --duration-fast: 120ms; /* press */
   --duration-hover: 200ms;
