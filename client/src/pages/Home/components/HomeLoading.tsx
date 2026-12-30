@@ -1,4 +1,4 @@
-import { CSSProperties } from "react";
+import { CSSProperties, useEffect, useState } from "react";
 import shared from "../../../ui/shared.module.css";
 import HomeHeader from "./HomeHeader";
 import HomeTitle from "./HomeTitle";
@@ -10,6 +10,11 @@ const NAME_WIDTHS = [72, 112, 136, 88];
 // Loading (STA-02, STA-05, MOT-10, MOT-11): a skeleton in the shape of the
 // list, with text saying what is happening. It shows only after 300 ms.
 export default function HomeLoading() {
+  // LIV-03: the status container is in the page first, then its text arrives,
+  // so screen readers announce it.
+  const [message, setMessage] = useState("");
+  useEffect(() => setMessage("Loading your lifts"), []);
+
   return (
     <div className={page.page} data-theme='red'>
       <HomeHeader />
@@ -17,7 +22,7 @@ export default function HomeLoading() {
         <section>
           <HomeTitle />
           <p role='status' className={shared.muted}>
-            Loading your lifts
+            {message}
           </p>
           <div className={styles.skeleton} aria-hidden='true'>
             {NAME_WIDTHS.map((width, index) => (
@@ -27,14 +32,10 @@ export default function HomeLoading() {
                 style={{ "--delay": `${index * 120}ms` } as CSSProperties}
               >
                 <div>
-                  <div className={styles.bar} style={{ width, height: 18 }} />
-                  <div
-                    className={styles.bar}
-                    data-faint='true'
-                    style={{ width: 160, height: 12, marginTop: 10 }}
-                  />
+                  <div className={styles.name} style={{ width }} />
+                  <div className={styles.detail} />
                 </div>
-                <div className={styles.bar} style={{ width: 64, height: 18 }} />
+                <div className={styles.weight} />
               </div>
             ))}
           </div>

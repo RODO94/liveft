@@ -133,8 +133,6 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       set({ hasLoadFailed: true });
     }
   },
-  // Logs a set for today. Any earlier deletion becomes final (LIV-L5) and the
-  // notice says whether it was a new max (LIV-M5).
   // Loads the all lifts page: every record, then each lift's target. A target
   // that fails to load leaves a labelled gap instead of failing the page.
   loadHomePage: async () => {
@@ -159,6 +157,8 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     });
     set({ targetsByLiftId, hasTargetsLoadFailed: hasFailure });
   },
+  // Logs a set for today. Any earlier deletion becomes final (LIV-L5) and the
+  // notice says whether it was a new max (LIV-M5).
   logRecord: async (liftId, { weight, reps }) => {
     const userId = window.sessionStorage.getItem("userId");
     if (!userId) return false;

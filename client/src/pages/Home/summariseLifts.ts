@@ -1,4 +1,5 @@
 import dayjs, { Dayjs } from "dayjs";
+import { roundToQuarterKg } from "../../lifts/liftMaths";
 import { LiftRecord, UserLiftTarget } from "../../types/lifts";
 
 export interface LiftSummary {
@@ -9,8 +10,6 @@ export interface LiftSummary {
   change: string; // LIV-V3: the change in words, no chart
   latestDate: number;
 }
-
-const roundToQuarter = (value: number) => Math.round(value * 4) / 4;
 
 const describeChange = (records: LiftRecord[], now: Dayjs): string => {
   const oldestFirst = records
@@ -29,7 +28,7 @@ const describeChange = (records: LiftRecord[], now: Dayjs): string => {
   const startWeight = Math.max(...firstMonth.map((record) => record.weight));
   const heaviest = Math.max(...records.map((record) => record.weight));
   const since = first.format(first.isSame(now, "year") ? "MMMM" : "MMMM YYYY");
-  const difference = roundToQuarter(heaviest - startWeight);
+  const difference = roundToQuarterKg(heaviest - startWeight);
   return difference > 0
     ? `Up ${difference} kg since ${since}`
     : `No change since ${since}`;
@@ -81,7 +80,7 @@ export const summariseTarget = (
   summary: LiftSummary,
   target: UserLiftTarget
 ): TargetSummary => {
-  const toGo = roundToQuarter(target.weight - summary.heaviestWeight);
+  const toGo = roundToQuarterKg(target.weight - summary.heaviestWeight);
   return {
     liftId: summary.liftId,
     liftName: summary.liftName,

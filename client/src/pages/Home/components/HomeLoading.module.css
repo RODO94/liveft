@@ -10,15 +10,29 @@
   border-bottom: 1px solid var(--color-border-subtle);
 }
 
-.bar {
+.name,
+.detail,
+.weight {
   border-radius: 4px;
   background: rgba(255, 255, 255, 0.4);
   animation: pulse 1.4s ease-in-out infinite;
   animation-delay: var(--delay);
 }
 
-.bar[data-faint="true"] {
+.name {
+  height: 18px;
+}
+
+.detail {
+  width: 160px;
+  height: 12px;
+  margin-top: var(--space-sm);
   background: rgba(255, 255, 255, 0.24);
+}
+
+.weight {
+  width: 64px;
+  height: 18px;
 }
 
 @keyframes pulse {
@@ -32,7 +46,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .bar {
+  .name,
+  .detail,
+  .weight {
     animation: none;
   }
 }
