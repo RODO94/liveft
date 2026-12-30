@@ -1,8 +1,9 @@
 import { useNavigate } from "@tanstack/react-router";
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import { rememberPasswordEntered } from "../../session";
 import { cx } from "../../ui/cx";
 import shared from "../../ui/shared.module.css";
+import { useDocumentTitle } from "../../ui/useDocumentTitle";
 import Wordmark from "../../ui/Wordmark/Wordmark";
 import styles from "./SignIn.module.css";
 
@@ -17,9 +18,7 @@ export default function SignIn() {
   const [isShown, setIsShown] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    document.title = "Sign in – Liveft";
-  }, []);
+  useDocumentTitle("Sign in");
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

@@ -273,22 +273,34 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     if (!userId) return false;
     const existing = get().currentTarget;
     const target: UserLiftTarget = {
-      id: existing?.id ?? crypto.randomUUID(),
+      id: existing?.id ?? "",
       liftId,
       userId,
       weight,
       date,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     };
-    const response = existing
-      ? await updateTarget(existing.id, target)
-      : await addNewTarget(userId, liftId, target);
-    if (!response.success) {
-      console.error(response.error);
-      return false;
+
+    let savedId: string;
+    if (existing) {
+      const response = await updateTarget(existing.id, target);
+      if (!response.success) {
+        console.error(response.error);
+        return false;
+      }
+      savedId = existing.id;
+    } else {
+      const response = await addNewTarget(userId, liftId, target);
+      if (!response.success) {
+        console.error(response.error);
+        return false;
+      }
+      // The server makes the id. Keeping one made here would send the next
+      // change to a row that does not exist (LIV-T1).
+      savedId = response.data.id;
     }
     set({
-      currentTarget: target,
+      currentTarget: { ...target, id: savedId },
       deletedRecord: null,
       hasRestoreFailed: false,
       notice: "Target saved",

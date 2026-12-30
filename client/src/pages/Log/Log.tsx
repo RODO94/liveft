@@ -135,7 +135,7 @@ export default function Log() {
               : goTo({ name: "pick" }, "back")
           }
           onLogged={(logged) =>
-            goTo({ name: "done", lift: step.lift, logged })
+            goTo({ name: "done", lift: { ...step.lift, isNew: false }, logged })
           }
         />
       )}

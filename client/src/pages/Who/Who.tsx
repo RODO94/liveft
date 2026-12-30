@@ -5,6 +5,7 @@ import { rememberPerson } from "../../session";
 import { UserBase } from "../../types/users";
 import { cx } from "../../ui/cx";
 import shared from "../../ui/shared.module.css";
+import { useDocumentTitle } from "../../ui/useDocumentTitle";
 import Wordmark from "../../ui/Wordmark/Wordmark";
 import styles from "./Who.module.css";
 
@@ -18,9 +19,7 @@ export default function Who() {
   // LIV-03: the status container is in the page first, then its text arrives.
   const [loadingMessage, setLoadingMessage] = useState("");
 
-  useEffect(() => {
-    document.title = "Who is lifting? – Liveft";
-  }, []);
+  useDocumentTitle("Who is lifting?");
 
   useEffect(() => {
     let isCurrent = true;

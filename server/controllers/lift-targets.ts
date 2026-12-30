@@ -72,6 +72,8 @@ export const getTargetById: RequestHandler = async (req, res) => {
   }
 };
 
+// One target per user and lift (LIV-T1): when one exists it is updated and its
+// id returned, so a second row is never created.
 export const addNewTarget: RequestHandler = async (req, res) => {
   const { userId, liftId } = req.params;
 
@@ -79,6 +81,25 @@ export const addNewTarget: RequestHandler = async (req, res) => {
     const parsedUserId = z.string().parse(userId);
     const parsedLiftId = z.string().parse(liftId);
     parseUUID(parsedUserId, parsedLiftId);
+
+    const existingTarget = await prisma.liftTargets.findFirst({
+      where: { user_id: parsedUserId, lift_id: parsedLiftId },
+    });
+
+    if (existingTarget) {
+      const { weight, date } = liftTargetSchema
+        .pick({ weight: true, date: true })
+        .parse(req.body);
+      await prisma.liftTargets.update({
+        where: { id: existingTarget.id },
+        data: { weight, date },
+      });
+      res.status(200).send({
+        message: "Existing target has been updated",
+        id: existingTarget.id as UUID,
+      } satisfies CreateReponse<UUID>);
+      return;
+    }
 
     const newId = crypto.randomUUID();
 

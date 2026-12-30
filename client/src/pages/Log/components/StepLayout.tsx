@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ReactNode, useEffect, useRef } from "react";
+import { useDocumentTitle } from "../../../ui/useDocumentTitle";
 import styles from "./StepLayout.module.css";
 
 const ChevronLeft = () => (
@@ -54,8 +55,8 @@ export function StepHeading({
   const headingRef = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
-    document.title = `${documentTitle} – Liveft`;
   }, [documentTitle]);
+  useDocumentTitle(documentTitle);
   return (
     <h1 ref={headingRef} tabIndex={-1} className={styles.title}>
       {children}
