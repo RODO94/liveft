@@ -9,7 +9,7 @@ export interface LiftMatches {
 const sameName = (a: string, b: string) =>
   a.trim().toLowerCase() === b.trim().toLowerCase() || slugify(a) === slugify(b);
 
-// Checks a typed name against every lift in the shared list, ignoring case
+// Checks a typed name against the person's own lifts, ignoring case
 // (LIV-L3). Similar names are offered once three letters are typed.
 export const findLiftMatches = (typed: string, lifts: Lift[]): LiftMatches => {
   const words = typed.trim().toLowerCase();

@@ -10,6 +10,12 @@ const lift = (name: string): Lift => ({
 const lifts = [lift("Squat"), lift("Bench press"), lift("Front squat")];
 
 describe("findLiftMatches (LIV-L3)", () => {
+  it("only knows the lifts it is given: a name someone else has is new", () => {
+    const myLifts = [lift("Squat")];
+    expect(findLiftMatches("Bench press", myLifts)).toEqual({ exact: null, similar: [] });
+    expect(findLiftMatches("squat", myLifts).exact?.id).toBe("Squat");
+  });
+
   it("finds an exact match ignoring case and spacing", () => {
     expect(findLiftMatches("  bench PRESS ", lifts).exact?.name).toBe("Bench press");
   });

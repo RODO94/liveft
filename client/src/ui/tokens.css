@@ -33,6 +33,8 @@
   --color-text-accent: var(--yellow-400);
   --color-text-danger: var(--danger-700);
   --color-text-error: var(--danger-700);
+  --color-bg-danger: var(--danger-700);
+  --color-text-on-danger: var(--neutral-0);
   --color-bg-highlight: var(--yellow-400);
   --color-text-on-highlight: #282828;
   --color-bg-hint: rgba(12, 12, 12, 0.4);

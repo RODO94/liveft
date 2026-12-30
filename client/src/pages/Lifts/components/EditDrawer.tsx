@@ -18,6 +18,7 @@ export default function EditDrawer({
   children,
 }: EditDrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   const titleId = useId();
 
   useEffect(() => {
@@ -26,6 +27,9 @@ export default function EditDrawer({
     if (open && !dialog.open) {
       dialog.removeAttribute("data-closing");
       dialog.showModal();
+      // DLG-11: focus the safe option first, whatever the drawer holds. Set
+      // here so a later reorder of the markup cannot move it to a confirm button.
+      cancelRef.current?.focus();
     }
     if (!open && dialog.open) {
       // Play the closing animation, then close for real. The parent has
@@ -64,7 +68,12 @@ export default function EditDrawer({
         <h2 id={titleId} className={shared.heading}>
           {title}
         </h2>
-        <button type='button' className={styles.cancel} onClick={onClose}>
+        <button
+          type='button'
+          className={styles.cancel}
+          ref={cancelRef}
+          onClick={onClose}
+        >
           Cancel
         </button>
       </div>

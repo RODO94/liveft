@@ -31,13 +31,13 @@ const existingLift = (lift: Lift): LogLift => ({ ...lift, isNew: false });
 // Log a set: which lift, weight and reps, confirmation (LIV-L1). A new lift
 // has its own name step and is saved only with its first set (LIV-L4).
 export default function Log() {
-  const { allLifts, usersLifts, hasLoadFailed, loadLogPage } = useLiftStore();
+  const { ownLifts, usersLifts, hasLoadFailed, loadLogPage } = useLiftStore();
   const [step, setStep] = useState<Step>({ name: "pick" });
   const [isRetrying, setIsRetrying] = useState(false);
 
   const rows = useMemo(
-    () => buildPickRows(allLifts, usersLifts),
-    [allLifts, usersLifts]
+    () => buildPickRows(ownLifts, usersLifts),
+    [ownLifts, usersLifts]
   );
 
   // LIV-A1: each step slides in over the last; going back slides it away.
@@ -111,7 +111,7 @@ export default function Log() {
       {step.name === "new" && (
         <NewLift
           initialName={step.typedName}
-          allLifts={allLifts}
+          ownLifts={ownLifts}
           onBack={() => goTo({ name: "pick" }, "back")}
           onContinue={(name) =>
             openSet({ id: crypto.randomUUID(), name, isNew: true }, true)

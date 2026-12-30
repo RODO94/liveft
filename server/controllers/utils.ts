@@ -7,6 +7,11 @@ export const parseUUID = (userId: string, liftId: string) => {
   z.string().parse(liftId);
 };
 
+// LIV-L8: a set or target may only go on a lift its person owns. Null means
+// the lift does not exist or belongs to someone else; callers answer 404.
+export const findOwnLift = (userId: string, liftId: string) =>
+  prisma.lifts.findFirst({ where: { id: liftId, user_id: userId } });
+
 export const updateMaxRecord = async (userId: string, liftId: string) => {
   try {
     const getAllRelevantLiftRecords = await prisma.liftRecords.findMany({

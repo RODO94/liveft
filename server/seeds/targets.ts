@@ -1,4 +1,5 @@
 import { seedPrisma } from "./index.js";
+import { seedLiftIdFor } from "./lifts.js";
 
 
 export const seedTargets = async () => {
@@ -37,6 +38,6 @@ export const seedTargets = async () => {
         created_at: "2024-10-01",
         user_id: "salla",
       },
-    ],
+    ].map((row) => ({ ...row, lift_id: seedLiftIdFor(row.user_id, row.lift_id) })),
   });
 };

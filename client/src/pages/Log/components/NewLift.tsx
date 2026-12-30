@@ -8,25 +8,25 @@ import styles from "./NewLift.module.css";
 
 interface NewLiftProps {
   initialName: string;
-  allLifts: Lift[];
+  ownLifts: Lift[];
   onBack: () => void;
   onContinue: (name: string) => void;
   onPickMatch: (lift: Lift) => void;
 }
 
 // Step 1b: a name for a lift that is not in the list. It is checked against
-// every lift in the shared list, ignoring case, and the match is offered
+// the person's own lifts, ignoring case, and the match is offered
 // instead (LIV-L3). Nothing is saved until the first set is logged (LIV-L4).
 export default function NewLift({
   initialName,
-  allLifts,
+  ownLifts,
   onBack,
   onContinue,
   onPickMatch,
 }: NewLiftProps) {
   const [name, setName] = useState(initialName);
   const [error, setError] = useState<string | null>(null);
-  const { exact, similar } = findLiftMatches(name, allLifts);
+  const { exact, similar } = findLiftMatches(name, ownLifts);
 
   const next = () => {
     const typed = name.trim();
