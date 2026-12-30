@@ -2,7 +2,7 @@ import { RequestHandler, Response } from "express";
 import { prisma } from "../database.js";
 import { z } from "zod";
 import { Prisma } from "../generated/prisma/client.js";
-import { liftSchema } from "../types/lifts.js";
+import { liftSchema, LiftType } from "../types/lifts.js";
 import { CreateReponse } from "../types/utils.js";
 import { UUID } from "crypto";
 
@@ -35,35 +35,46 @@ const sendLiftError = (res: Response, error: unknown) => {
   }
 };
 
+// The API says isCompound; the database says is_compound (LIV-F2).
+const toLiftRow = (userId: string, lift: LiftType) => ({
+  id: lift.id,
+  user_id: userId,
+  name: lift.name,
+  slug: lift.slug,
+  area: lift.area,
+  is_compound: lift.isCompound,
+});
+
 export const getUserLifts: RequestHandler = async (req, res) => {
   try {
     const userId = userIdSchema.parse(req.params.userId);
     const lifts = await prisma.lifts.findMany({
       where: { user_id: userId },
-      select: { id: true, name: true, slug: true },
+      select: { id: true, name: true, slug: true, area: true, is_compound: true },
     });
-    res.status(200).send(lifts);
+    res.status(200).send(
+      lifts.map(({ is_compound, ...lift }) => ({ ...lift, isCompound: is_compound }))
+    );
   } catch (error) {
     sendLiftError(res, error);
   }
 };
 
-export const addNewLift: RequestHandler = async (req, res) => {
+// Adds several lifts at once, before any is logged (LIV-L4, LIV-F10). All or
+// none: a name the person already has is a 409 and nothing is added.
+export const addNewLifts: RequestHandler = async (req, res) => {
   try {
     const userId = userIdSchema.parse(req.params.userId);
-    const requestedNewLift = liftSchema.parse(req.body);
-    await prisma.lifts.create({
-      data: {
-        id: requestedNewLift.id,
-        name: requestedNewLift.name,
-        slug: requestedNewLift.slug,
-        user_id: userId,
-      },
+    const { lifts } = z
+      .object({ lifts: liftSchema.array().min(1).max(50) })
+      .parse(req.body);
+    await prisma.lifts.createMany({
+      data: lifts.map((lift) => toLiftRow(userId, lift)),
     });
     res.status(200).send({
-      message: "Lift added successfully",
-      id: requestedNewLift.id,
-    } satisfies CreateReponse<string>);
+      message: `${lifts.length} lifts added`,
+      ids: lifts.map((lift) => lift.id),
+    });
   } catch (error) {
     sendLiftError(res, error);
   }
@@ -77,8 +88,8 @@ const newRecordSchema = z.object({
   isMax: z.boolean(),
 });
 
-// A new lift is saved only together with its first set (LIV-L4): both rows
-// are created in one transaction, so either both exist or neither does.
+// A new lift named while logging is saved with its first set: both rows are
+// created in one transaction, so either both exist or neither does.
 export const addNewLiftWithRecord: RequestHandler = async (req, res) => {
   try {
     const userId = userIdSchema.parse(req.params.userId);
@@ -88,7 +99,7 @@ export const addNewLiftWithRecord: RequestHandler = async (req, res) => {
     const recordId = crypto.randomUUID();
 
     await prisma.$transaction([
-      prisma.lifts.create({ data: { ...lift, user_id: userId } }),
+      prisma.lifts.create({ data: toLiftRow(userId, lift) }),
       prisma.liftRecords.create({
         data: {
           id: recordId,
@@ -111,8 +122,8 @@ export const addNewLiftWithRecord: RequestHandler = async (req, res) => {
   }
 };
 
-// Removes the user's lift only when it has no records, so Undo on a new
-// lift's first set can take the lift back out. Otherwise: 409, untouched.
+// Removes the user's lift only when it has no records, so Undo can take back
+// a new lift's first set, or lifts just added (LIV-F10). Otherwise: 409, untouched.
 // Not the full delete: see deleteLiftWithEverything.
 export const deleteLiftIfUnused: RequestHandler = async (req, res) => {
   try {

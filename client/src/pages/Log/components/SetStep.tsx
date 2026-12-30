@@ -63,7 +63,13 @@ export default function SetStep({
 
     const recordId = lift.isNew
       ? await logNewLift(
-          { id: lift.id, name: lift.name, slug: slugify(lift.name) },
+          {
+            id: lift.id,
+            name: lift.name,
+            slug: slugify(lift.name),
+            area: lift.area,
+            isCompound: lift.isCompound,
+          },
           valid
         )
       : await logRecord(lift.id, valid);

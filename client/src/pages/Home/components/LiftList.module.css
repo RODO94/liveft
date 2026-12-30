@@ -1,6 +1,6 @@
 .list {
   list-style: none;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
 }
 
@@ -13,6 +13,7 @@
   align-items: center;
   gap: 12px;
   min-height: 76px;
+  padding: var(--space-sm) 0;
   color: var(--color-text-default);
   text-decoration: none;
 }
@@ -42,4 +43,9 @@
   display: block;
   font-size: 1.125rem;
   font-weight: 600;
+}
+
+.target {
+  margin-top: 2px;
+  color: var(--color-text-default);
 }

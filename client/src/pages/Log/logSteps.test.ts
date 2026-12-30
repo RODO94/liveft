@@ -8,9 +8,32 @@ describe("readLogSearch", () => {
       step: "set",
       lift: "squat",
       name: undefined,
+      area: undefined,
+      isCompound: undefined,
       weight: "107.5",
       reps: "4",
+      areas: undefined,
+      compoundOnly: undefined,
     });
+  });
+
+  it("keeps a new lift's area and the filters from All lifts (LIV-F8)", () => {
+    expect(
+      readLogSearch({
+        step: "set",
+        name: "Front squat",
+        area: "legs",
+        isCompound: true,
+        areas: "legs,chest",
+        compoundOnly: true,
+      })
+    ).toMatchObject({
+      area: "legs",
+      isCompound: true,
+      areas: "chest,legs",
+      compoundOnly: true,
+    });
+    expect(readLogSearch({ area: "toes" }).area).toBeUndefined();
   });
 
   it("treats an unknown step as Which lift?", () => {

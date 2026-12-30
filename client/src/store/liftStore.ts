@@ -8,6 +8,7 @@ import {
   updateLiftRecord,
 } from "../requests/liftRecords";
 import {
+  addNewLifts,
   addNewLiftWithRecord,
   deleteLiftIfUnused,
   deleteLiftWithEverything,
@@ -64,7 +65,10 @@ interface LiftState {
   // A message for the all lifts page, such as "Squat deleted". Kept apart
   // from `notice`, which the lift page clears as it closes.
   homeNotice: string;
-  // The current person's own lifts, for choosing a lift to log (LIV-L3).
+  // The lifts just added from "Add lifts", kept so the all lifts notice can
+  // offer Undo (LIV-F10). Cleared whenever that notice changes or closes.
+  addedLifts: Lift[];
+  // The current person's own lifts, logged or not (LIV-L3, LIV-L4).
   ownLifts: Lift[];
   fetchUsersLifts: () => Promise<boolean>;
   fetchRecordsForOneLift: (liftId: string) => Promise<void>;
@@ -72,11 +76,18 @@ interface LiftState {
   loadLiftPage: (liftId: string) => Promise<void>;
   loadHomePage: () => Promise<void>;
   loadLogPage: () => Promise<void>;
+  // Loads only the person's own lifts. False when they could not be loaded.
+  loadOwnLifts: () => Promise<boolean>;
   refreshStore: (liftId: string) => Promise<void>;
   // Both return the new record's id, or null when the set was not saved.
   logRecord: (liftId: string, set: LoggedSet) => Promise<string | null>;
-  // A new lift is saved only together with its first set, in one request (LIV-L4).
+  // A lift named while logging is saved with its first set, in one request.
   logNewLift: (lift: Lift, set: LoggedSet) => Promise<string | null>;
+  // Adds lifts before they are logged (LIV-F10). "taken" when the person
+  // already has one of the names, so nothing was added.
+  addLifts: (lifts: Lift[]) => Promise<"added" | "taken" | "failed">;
+  // Undo from the all lifts notice: removes the lifts `addLifts` just added.
+  undoAddedLifts: () => Promise<void>;
   // Undo for a set that was just logged. When it was a new lift's first set,
   // the lift is taken back out too, unless something else now uses it.
   undoLoggedRecord: (
@@ -122,6 +133,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
   targetsByLiftId: {},
   hasTargetsLoadFailed: false,
   homeNotice: "",
+  addedLifts: [],
   ownLifts: [],
 
   fetchUsersLifts: async () => {
@@ -202,14 +214,17 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       set({ hasLoadFailed: true });
     }
   },
-  // Loads the all lifts page: every record, then every target. Targets that
-  // fail to load leave a labelled gap instead of failing the page.
+  // Loads the all lifts page: every lift and record, then every target.
+  // Targets that fail to load leave a labelled gap instead of failing the page.
   loadHomePage: async () => {
     const userId = window.sessionStorage.getItem("userId");
     set({ hasLoadFailed: false, hasTargetsLoadFailed: false, notice: "", celebration: null });
 
-    const haveRecords = await get().fetchUsersLifts();
-    if (!haveRecords || !userId) {
+    const [haveRecords, haveLifts] = await Promise.all([
+      get().fetchUsersLifts(),
+      get().loadOwnLifts(),
+    ]);
+    if (!haveRecords || !haveLifts || !userId) {
       set({ hasLoadFailed: true });
       return;
     }
@@ -241,6 +256,58 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     ]);
     if (response.success) set({ ownLifts: response.data });
     if (!haveRecords || !response.success) set({ hasLoadFailed: true });
+  },
+  loadOwnLifts: async () => {
+    const userId = window.sessionStorage.getItem("userId");
+    if (!userId) return false;
+    const response = await getUserLifts(userId);
+    if (!response.success) {
+      console.error(response.error);
+      return false;
+    }
+    set({ ownLifts: response.data });
+    return true;
+  },
+  addLifts: async (lifts) => {
+    const userId = window.sessionStorage.getItem("userId");
+    if (!userId) return "failed";
+    const response = await addNewLifts(userId, lifts);
+    if (!response.success) {
+      console.error(response.error);
+      return response.error.status === 409 ? "taken" : "failed";
+    }
+    set({
+      ownLifts: [...get().ownLifts, ...lifts],
+      addedLifts: lifts,
+      homeNotice:
+        lifts.length === 1 ? `${lifts[0].name} added` : `${lifts.length} lifts added`,
+    });
+    return "added";
+  },
+  // Each lift is removed only while it has no sets, so Undo never deletes a
+  // set logged in the meantime. Any that stay are named.
+  undoAddedLifts: async () => {
+    const userId = window.sessionStorage.getItem("userId");
+    const { addedLifts } = get();
+    if (!userId || !addedLifts.length) return;
+    const results = await Promise.all(
+      addedLifts.map((lift) => deleteLiftIfUnused(userId, lift.id))
+    );
+    const kept = addedLifts.filter((_, index) => !results[index].success);
+    const removedIds = addedLifts
+      .filter((_, index) => results[index].success)
+      .map((lift) => lift.id);
+    set({
+      ownLifts: get().ownLifts.filter((lift) => !removedIds.includes(lift.id)),
+      addedLifts: [],
+      homeNotice: kept.length
+        ? `We could not remove ${kept.map((lift) => lift.name).join(", ")}. ${
+            kept.length === 1 ? "Delete it from its own page" : "Delete them from their own pages"
+          }.`
+        : removedIds.length === 1
+          ? `${addedLifts[0].name} removed`
+          : `${removedIds.length} lifts removed`,
+    });
   },
   // Logs a set for today. Any earlier deletion becomes final (LIV-L5) and the
   // notice says whether it was a new max (LIV-M5).
@@ -467,6 +534,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       notice: "",
       celebration: null,
       homeNotice: `${lift.name} deleted`,
+      addedLifts: [],
     });
     return true;
   },
@@ -480,5 +548,5 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       notice: "",
       celebration: null,
     }),
-  dismissHomeNotice: () => set({ homeNotice: "" }),
+  dismissHomeNotice: () => set({ homeNotice: "", addedLifts: [] }),
 }));

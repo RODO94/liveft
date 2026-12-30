@@ -6,6 +6,8 @@ const lift = (name: string): Lift => ({
   id: name,
   name,
   slug: name.toLowerCase().replace(/ /g, "-"),
+  area: "legs",
+  isCompound: true,
 });
 const lifts = [lift("Squat"), lift("Bench press"), lift("Front squat")];
 

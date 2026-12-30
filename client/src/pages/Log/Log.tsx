@@ -1,5 +1,11 @@
 import { useNavigate, useRouter, useRouterState, useSearch } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
+import {
+  LiftFilter,
+  readLiftFilter,
+  writeLiftFilter,
+} from "../../lifts/LiftFilters/filterLifts";
+import { LiftArea } from "../../lifts/liftAreas";
 import { newestFirst } from "../../lifts/liftMaths";
 import { useLiftStore } from "../../store/liftStore";
 import { Lift, LiftRecord } from "../../types/lifts";
@@ -17,7 +23,7 @@ import styles from "./Log.module.css";
 
 type Step =
   | { name: "pick" }
-  | { name: "new"; typedName: string }
+  | { name: "new"; typedName: string; typedArea?: LiftArea; typedCompound: boolean }
   | {
       name: "set";
       lift: LogLift;
@@ -39,11 +45,22 @@ const findStep = (
   newLiftId: string
 ): Step => {
   const ownLift = ownLifts.find((lift) => lift.id === search.lift);
-  if (search.step === "new") return { name: "new", typedName: search.name ?? "" };
-  if (search.step === "set" && (ownLift || search.name)) {
+  if (search.step === "new") {
+    return {
+      name: "new",
+      typedName: search.name ?? "",
+      typedArea: search.area,
+      typedCompound: Boolean(search.isCompound),
+    };
+  }
+  // A new lift needs a name and a main area (LIV-L4, LIV-F1).
+  const newLift = !ownLift && search.name && search.area
+    ? { name: search.name, area: search.area, isCompound: Boolean(search.isCompound) }
+    : null;
+  if (search.step === "set" && (ownLift || newLift)) {
     const lift = ownLift
       ? existingLift(ownLift)
-      : { id: newLiftId, name: search.name ?? "", isNew: true };
+      : { id: newLiftId, ...newLift!, isNew: true };
     // LIV-L2: start from the last set for that lift.
     const last = lastSetFor(lift.id);
     return {
@@ -60,9 +77,10 @@ const findStep = (
   return { name: "pick" };
 };
 
-// Log a set: which lift, weight and reps, confirmation (LIV-L1). A new lift
-// has its own name step and is saved only with its first set (LIV-L4).
+// Log a set: which lift, weight and reps, confirmation (LIV-L1). A lift named
+// here has its own name and area step and is saved with its first set.
 // Each step is a history entry, so Back and Forward move one step (NAV-08).
+// The filters from "All lifts" go with every step and back (LIV-F8).
 export default function Log() {
   const { ownLifts, usersLifts, hasLoadFailed, loadLogPage } = useLiftStore();
   const search = useSearch({ from: "/log" });
@@ -83,6 +101,11 @@ export default function Log() {
 
   const recordsFor = (liftId: string) =>
     newestFirst(usersLifts.filter((record) => record.liftId === liftId));
+  const filter = readLiftFilter(search);
+  const withFilter = (next: LogSearch): LogSearch => ({
+    ...next,
+    ...writeLiftFilter(filter),
+  });
   const step = findStep(
     search,
     logged,
@@ -94,13 +117,13 @@ export default function Log() {
   // Moves forward to a later step, as a new history entry. The page
   // transition's direction comes from the steps' order (LIV-A1).
   const pushStep = (next: LogSearch) =>
-    navigate({ search: next, state: { stepBefore: step.name } });
+    navigate({ search: withFilter(next), state: { stepBefore: step.name } });
 
   // Swaps this history entry for another step, so Back skips the step being
   // left. Used after logging, so Back never offers the same set again.
   const replaceStep = (next: LogSearch, nextLogged?: LogResult) =>
     navigate({
-      search: next,
+      search: withFilter(next),
       replace: true,
       state: { stepBefore, logged: nextLogged },
     });
@@ -120,6 +143,16 @@ export default function Log() {
       resetScroll: false,
     });
   };
+
+  // Filters apply at once and stay in this history entry (LIV-F7, LIV-F8).
+  const changeFilter = (next: LiftFilter) =>
+    navigate({
+      search: { ...search, ...writeLiftFilter(next) },
+      replace: true,
+      state: { stepBefore, logged },
+      viewTransition: false,
+      resetScroll: false,
+    });
 
   // An in-app Back button goes back through history when the entry before
   // is the step it names, so the phone's Forward still works. Otherwise,
@@ -172,6 +205,8 @@ export default function Log() {
       {step.name === "pick" && (
         <PickLift
           rows={rows}
+          filter={filter}
+          onFilterChange={changeFilter}
           onPick={(lift) => pushStep({ step: "set", lift: lift.id })}
           onNew={() => pushStep({ step: "new" })}
         />
@@ -179,11 +214,14 @@ export default function Log() {
       {step.name === "new" && (
         <NewLift
           initialName={step.typedName}
+          initialArea={step.typedArea}
+          initialCompound={step.typedCompound}
           ownLifts={ownLifts}
           onBack={() => backTo("pick", {})}
-          onContinue={async (name) => {
-            await keepTyped({ name });
-            pushStep({ step: "set", name });
+          onContinue={async (typed) => {
+            const named = { name: typed.name, area: typed.area, isCompound: typed.isCompound || undefined };
+            await keepTyped(named);
+            pushStep({ step: "set", ...named });
           }}
           onPickMatch={(lift) => pushStep({ step: "set", lift: lift.id })}
         />
@@ -199,7 +237,12 @@ export default function Log() {
           onTyped={(weight, reps) => keepTyped({ weight, reps })}
           onBack={() =>
             step.cameFromNew
-              ? backTo("new", { step: "new", name: step.lift.name })
+              ? backTo("new", {
+                  step: "new",
+                  name: step.lift.name,
+                  area: step.lift.area,
+                  isCompound: step.lift.isCompound || undefined,
+                })
               : backTo("pick", {})
           }
           onLogged={(result) =>
@@ -217,7 +260,12 @@ export default function Log() {
           // its name. If something else now uses the lift it stays (LIV-L5).
           onUndone={(isLiftRemoved) =>
             isLiftRemoved
-              ? replaceStep({ step: "new", name: step.lift.name })
+              ? replaceStep({
+                  step: "new",
+                  name: step.lift.name,
+                  area: step.lift.area,
+                  isCompound: step.lift.isCompound || undefined,
+                })
               : replaceStep({
                   step: "set",
                   lift: step.lift.id,

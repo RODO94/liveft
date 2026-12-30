@@ -1,5 +1,6 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useSearch } from "@tanstack/react-router";
 import { useState } from "react";
+import { readLiftFilter, writeLiftFilter } from "../../../lifts/LiftFilters/filterLifts";
 import { describeCelebration, formatReps } from "../../../lifts/liftMaths";
 import CelebrationRing from "../../../ui/CelebrationRing/CelebrationRing";
 import { useLiftStore } from "../../../store/liftStore";
@@ -26,6 +27,7 @@ export default function LoggedStep({
   onLogAnother,
 }: LoggedStepProps) {
   const undoLoggedRecord = useLiftStore((state) => state.undoLoggedRecord);
+  const search = useSearch({ strict: false });
   const [hasUndoFailed, setHasUndoFailed] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
 
@@ -56,6 +58,7 @@ export default function LoggedStep({
           </button>
           <Link
             to='/home'
+            search={writeLiftFilter(readLiftFilter(search))}
             className={cx(shared.button, shared.outlineButton, shared.fullWidth)}
           >
             See all lifts

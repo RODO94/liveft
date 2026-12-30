@@ -24,13 +24,19 @@ model Users {
   WorkoutPlans WorkoutPlans[]
 }
 
-// A lift belongs to one person. Deleting the lift deletes its records and
-// targets (see the cascades below); deleting the person deletes their lifts.
+// A lift belongs to one person, and may have no records yet (LIV-L4).
+// Deleting the lift deletes its records and targets (see the cascades
+// below); deleting the person deletes their lifts.
 model Lifts {
   id          String        @id
   user_id     String
   name        String
   slug        String
+  // LIV-F1: chest, back, shoulders, arms, legs or core. Checked by the API
+  // (types/lifts.ts), not the database, like LiftTargets.status.
+  area        String
+  // LIV-F2: compound is its own yes or no, not an area.
+  is_compound Boolean       @default(false)
   LiftRecords LiftRecords[]
   LiftTargets LiftTargets[]
   WorkoutPlans WorkoutPlans[]
