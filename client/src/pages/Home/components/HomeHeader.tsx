@@ -6,7 +6,7 @@ export default function HomeHeader() {
   return (
     <header className={styles.header}>
       <Wordmark />
-      <Link to='/' className={styles.switch}>
+      <Link to='/who' className={styles.switch}>
         Switch person
       </Link>
     </header>

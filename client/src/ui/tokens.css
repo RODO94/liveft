@@ -65,4 +65,5 @@
 /* Pages on the gradient show error text in the light yellow from LIV-V1. */
 [data-surface="gradient"] {
   --color-text-error: var(--yellow-100);
+  --color-border-danger: var(--yellow-400);
 }
