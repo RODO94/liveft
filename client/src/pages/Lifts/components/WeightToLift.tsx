@@ -13,6 +13,9 @@ interface WeightToLiftProps {
   percent: number;
   weight: number; // the rounded result, worked out by the page (LIV-W2)
   onPercentChange: (percent: number) => void;
+  // Replaces "80% of your 5-rep max, 120 kg", for example when the max is an
+  // estimate (LIV-K2).
+  explanation?: string;
 }
 
 // What to lift today: a percentage of the max for the chosen reps (LIV-M3),
@@ -23,6 +26,7 @@ export default function WeightToLift({
   percent,
   weight,
   onPercentChange,
+  explanation,
 }: WeightToLiftProps) {
   const moveBy = (amount: number) =>
     onPercentChange(Math.min(100, Math.max(0, percent + amount)));
@@ -39,7 +43,7 @@ export default function WeightToLift({
         htmlFor='percent'
         className={cx(shared.muted, styles.explanation)}
       >
-        {`${percent}% of your ${reps}-rep max, ${maxWeight} kg`}
+        {explanation ?? `${percent}% of your ${reps}-rep max, ${maxWeight} kg`}
       </label>
       <div className={styles.controls}>
         <button className={stepClass} type='button' aria-label={`${PERCENT_STEP}% less`} onClick={() => moveBy(-PERCENT_STEP)}>

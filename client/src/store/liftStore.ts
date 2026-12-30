@@ -26,6 +26,8 @@ import {
   getUserTargets,
   updateTarget,
 } from "../requests/liftTargets";
+import { getWorkoutPlan, saveWorkoutPlan } from "../requests/workoutPlans";
+import { WorkoutPlan } from "../types/workoutPlans";
 
 export type LoggedSet = Pick<LiftRecord, "weight"> & { reps: number };
 type LoggedRecord = LoggedSet & Pick<LiftRecord, "id" | "liftId">;
@@ -48,6 +50,9 @@ interface LiftState {
   // The one target for the current lift (LIV-T1). Null when none is set.
   currentTarget: UserLiftTarget | null;
   hasTargetLoadFailed: boolean;
+  // The last workout planned for the current lift (LIV-K1). Null when none yet.
+  workoutPlan: WorkoutPlan | null;
+  hasWorkoutPlanLoadFailed: boolean;
   // A short confirmation such as "Target saved", shown until dismissed (CORE-03).
   notice: string;
   // Set when the logged set was a new max or a new lift (LIV-A2 to LIV-A4). It
@@ -87,6 +92,8 @@ interface LiftState {
     liftId: string,
     changes: Pick<UserLiftTarget, "weight" | "date">
   ) => Promise<boolean>;
+  // Saves the plan a workout starts with, for next time (LIV-K1).
+  saveWorkoutPlan: (liftId: string, plan: WorkoutPlan) => Promise<boolean>;
   deleteRecord: (record: LiftRecord) => Promise<boolean>;
   restoreDeletedRecord: () => Promise<void>;
   // Undo from the lift page's notice: deletes the set `logRecord` just saved.
@@ -108,6 +115,8 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
   hasLoadFailed: false,
   currentTarget: null,
   hasTargetLoadFailed: false,
+  workoutPlan: null,
+  hasWorkoutPlanLoadFailed: false,
   notice: "",
   celebration: null,
   targetsByLiftId: {},
@@ -152,15 +161,32 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
   loadLiftPage: async (liftId: string) => {
     const userId = window.sessionStorage.getItem("userId");
     if (get().currentLift?.id !== liftId) {
-      set({ currentLift: null, recordsForOneLift: [], currentTarget: null });
+      set({ currentLift: null, recordsForOneLift: [], currentTarget: null, workoutPlan: null });
     }
-    set({ hasLoadFailed: false, hasTargetLoadFailed: false, notice: "", celebration: null });
+    set({
+      hasLoadFailed: false,
+      hasTargetLoadFailed: false,
+      hasWorkoutPlanLoadFailed: false,
+      notice: "",
+      celebration: null,
+    });
 
-    const [haveRecords, haveLift, targetResponse] = await Promise.all([
+    const [haveRecords, haveLift, targetResponse, planResponse] = await Promise.all([
       get().fetchUsersLifts(),
       get().fetchCurrentLift(liftId),
       userId ? getTargetById(userId, liftId) : null,
+      userId ? getWorkoutPlan(userId, liftId) : null,
     ]);
+
+    // No plan yet is a 404: the workout starts from the defaults.
+    if (planResponse?.success) {
+      set({ workoutPlan: planResponse.data });
+    } else if (planResponse && planResponse.error.status === 404) {
+      set({ workoutPlan: null });
+    } else if (planResponse) {
+      console.error("Error fetching workout plan:", planResponse.error);
+      set({ hasWorkoutPlanLoadFailed: true });
+    }
     await get().fetchRecordsForOneLift(liftId);
 
     if (targetResponse?.success) {
@@ -345,6 +371,17 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       notice: "Target saved",
       celebration: null,
     });
+    return true;
+  },
+  saveWorkoutPlan: async (liftId, plan) => {
+    const userId = window.sessionStorage.getItem("userId");
+    if (!userId) return false;
+    const response = await saveWorkoutPlan(userId, liftId, plan);
+    if (!response.success) {
+      console.error(response.error);
+      return false;
+    }
+    set({ workoutPlan: response.data, hasWorkoutPlanLoadFailed: false });
     return true;
   },
   refreshStore: async (liftId: string) => {

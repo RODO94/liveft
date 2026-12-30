@@ -4,6 +4,7 @@ import { liftRoutes } from "./routes/lifts.js";
 import { liftRecordsRoutes } from "./routes/lift-records.js";
 import { liftTargetRoutes } from "./routes/lift-targets.js";
 import { userRoutes } from "./routes/users.js";
+import { workoutPlanRoutes } from "./routes/workout-plans.js";
 
 const app = express();
 
@@ -23,5 +24,6 @@ app.use("/lifts", liftRoutes);
 app.use("/lift-records", liftRecordsRoutes);
 app.use("/lift-targets", liftTargetRoutes);
 app.use("/users", userRoutes);
+app.use("/workout-plans", workoutPlanRoutes);
 
 export default app;
