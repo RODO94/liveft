@@ -1,4 +1,5 @@
 import dayjs from "dayjs";
+import { hasTargetDatePassed } from "../../../lifts/liftMaths";
 import { UserLiftTarget } from "../../../types/lifts";
 import { cx } from "../../../ui/cx";
 import shared from "../../../ui/shared.module.css";
@@ -58,7 +59,9 @@ export default function TargetSection({
             } Your heaviest ${name} is ${heaviestWeight} kg.`}
           </p>
           <p className={cx(shared.muted, styles.date)}>
-            {`Reach it by ${dayjs(target.date).format("D MMM YYYY")}`}
+            {heaviestWeight < target.weight && hasTargetDatePassed(target)
+              ? `The date, ${dayjs(target.date).format("D MMM YYYY")}, has passed. Change it to keep working towards this weight.`
+              : `Reach it by ${dayjs(target.date).format("D MMM YYYY")}`}
           </p>
         </>
       ) : (

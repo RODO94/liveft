@@ -1,5 +1,5 @@
-import dayjs from "dayjs";
-import { LiftRecord } from "../types/lifts";
+import dayjs, { Dayjs } from "dayjs";
+import { LiftRecord, UserLiftTarget } from "../types/lifts";
 
 export const roundToQuarterKg = (weight: number): number =>
   Math.round(weight * 4) / 4;
@@ -180,3 +180,10 @@ export const describeCelebration = (celebration: Celebration): string => {
     ? `Your first ${celebration.reps}-rep max.`
     : `Up ${celebration.gain} kg on your last best.`;
 };
+
+// A target date has passed once its day is over (LIV-T1). Targets without a
+// date never pass.
+export const hasTargetDatePassed = (
+  target: Pick<UserLiftTarget, "date">,
+  now: Dayjs = dayjs()
+): boolean => Boolean(target.date) && dayjs(target.date).isBefore(now, "day");
