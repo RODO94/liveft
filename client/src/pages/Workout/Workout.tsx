@@ -1,5 +1,5 @@
-import { Link, useParams } from "@tanstack/react-router";
-import { useCallback, useMemo, useState } from "react";
+import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { findCelebration, formatReps, newestFirst } from "../../lifts/liftMaths";
 import { useLiftStore } from "../../store/liftStore";
 import { WorkoutPlan } from "../../types/workoutPlans";
@@ -10,11 +10,14 @@ import DoneScreen from "./components/DoneScreen";
 import PlanScreen from "./components/PlanScreen";
 import RestOverScreen from "./components/RestOverScreen";
 import RestScreen from "./components/RestScreen";
+import ResumeScreen from "./components/ResumeScreen";
 import SetScreen from "./components/SetScreen";
 import WorkoutNotice from "./components/WorkoutNotice";
 import { useRestTimer } from "./useRestTimer";
 import { useScreenWakeLock } from "./useScreenWakeLock";
 import { DEFAULT_PLAN } from "./workoutMaths";
+import { forgetWorkoutProgress, readWorkoutProgress, saveWorkoutProgress } from "./workoutProgress";
+import { buildWorkoutProgress, findResumeOffer, ResumeOffer } from "./workoutResume";
 import { WorkoutNoticeMessage, WorkoutSet } from "./workoutTypes";
 import styles from "./Workout.module.css";
 
@@ -29,6 +32,8 @@ const signalRestOver = (): void => {
 // Every set is logged as it is done, as an ordinary record (LIV-K1).
 export default function Workout() {
   const { liftId } = useParams({ from: "/lift/$liftId_/workout" });
+  const { carryOn: isCarryOnRequested } = useSearch({ from: "/lift/$liftId_/workout" });
+  const navigate = useNavigate();
   const {
     recordsForOneLift,
     currentLift,
@@ -52,6 +57,11 @@ export default function Workout() {
   const [isBusy, setIsBusy] = useState(false);
   const [hasLogFailed, setHasLogFailed] = useState(false);
 
+  // Progress saved by an earlier visit, read once on entry (CORE-04). Asking
+  // again later would offer what this visit has just saved.
+  const [resumeOffer] = useState(() => findResumeOffer(readWorkoutProgress(liftId), records, Date.now()));
+  const [isResumeAnswered, setIsResumeAnswered] = useState(false);
+
   const goTo = useCallback(
     (next: Screen, direction: PageDirection = "forward") =>
       startPageTransition(direction, () => setScreen(next)),
@@ -64,6 +74,51 @@ export default function Workout() {
     goTo("over");
   });
   useScreenWakeLock(screen === "set" || screen === "rest" || screen === "over");
+
+  // Keeps progress saved as the workout changes, so leaving it loses nothing.
+  // The plan screen is left alone: it is where a saved workout is first offered.
+  useEffect(() => {
+    if (screen === "plan") return;
+    const progress = buildWorkoutProgress({
+      screen,
+      plan,
+      setNumber,
+      loggedSets,
+      nextSet,
+      rest: timer.rest,
+      now: Date.now(),
+    });
+    if (progress) saveWorkoutProgress(liftId, progress);
+    else forgetWorkoutProgress(liftId);
+  }, [liftId, screen, plan, setNumber, loggedSets, nextSet, timer.rest]);
+
+  const carryOn = (offer: ResumeOffer) => {
+    setPlan(offer.plan);
+    setSetNumber(offer.setNumber);
+    setLoggedSets(offer.loggedSets);
+    setNextSet(offer.nextSet);
+    setNotice(null);
+    setIsResumeAnswered(true);
+    timer.restoreRest(offer.rest);
+    goTo(offer.rest.kind === "none" ? "set" : "rest");
+  };
+
+  // Arriving from the lift page's "Carry on" link already answers the question,
+  // so asking again would be the same question twice (CORE-05). The flag is then
+  // stripped, so a reload asks.
+  const isCarryingOnAtOnce = Boolean(isCarryOnRequested && resumeOffer && !isResumeAnswered);
+  useEffect(() => {
+    if (!isCarryOnRequested) return;
+    if (isCarryingOnAtOnce && resumeOffer) carryOn(resumeOffer);
+    navigate({ to: ".", search: {}, replace: true });
+    // Runs once on arrival, with the offer read then.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const startAgain = () => {
+    forgetWorkoutProgress(liftId);
+    setIsResumeAnswered(true);
+  };
 
   const startSet = () => {
     timer.stopRest();
@@ -136,6 +191,7 @@ export default function Workout() {
   // Ending keeps the sets already logged. With none, it is back to the plan.
   const end = () => {
     timer.stopRest();
+    if (!loggedSets.length) forgetWorkoutProgress(liftId);
     setNotice(null);
     goTo(loggedSets.length ? "done" : "plan", loggedSets.length ? "forward" : "back");
   };
@@ -169,7 +225,16 @@ export default function Workout() {
 
   return (
     <div className={styles.page} data-theme='red' data-surface='gradient'>
-      {screen === "plan" && (
+      {screen === "plan" && resumeOffer && !isResumeAnswered && !isCarryOnRequested && (
+        <ResumeScreen
+          liftId={liftId}
+          liftName={liftName}
+          offer={resumeOffer}
+          onCarryOn={() => carryOn(resumeOffer)}
+          onStartAgain={startAgain}
+        />
+      )}
+      {screen === "plan" && !(resumeOffer && !isResumeAnswered) && !isCarryingOnAtOnce && (
         <PlanScreen
           liftId={liftId}
           liftName={liftName}
