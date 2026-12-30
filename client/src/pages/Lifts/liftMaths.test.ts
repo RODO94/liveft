@@ -131,8 +131,13 @@ describe("findBeatenMaxes (LIV-M5)", () => {
     expect(findBeatenMaxes(records, 8, 100)).toEqual([8]);
   });
 
-  it("formats the reps", () => {
-    expect(formatBeatenReps([1, 5], 5)).toBe("1 and 5 reps");
-    expect(formatBeatenReps([1], 1)).toBe("1 rep");
+  it("formats one count by its own number", () => {
+    expect(formatBeatenReps([1])).toBe("1 rep");
+    expect(formatBeatenReps([5])).toBe("5 reps");
+  });
+
+  it("joins several counts", () => {
+    expect(formatBeatenReps([1, 5])).toBe("1 and 5 reps");
+    expect(formatBeatenReps([1, 3, 5])).toBe("1, 3 and 5 reps");
   });
 });

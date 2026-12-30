@@ -150,7 +150,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       deletedRecord: null,
       hasRestoreFailed: false,
       notice: beaten.length
-        ? `New max for ${formatBeatenReps(beaten, reps)}: ${weight} kg`
+        ? `New max for ${formatBeatenReps(beaten)}: ${weight} kg`
         : `${weight} kg for ${formatReps(reps)} logged`,
     });
     await get().refreshStore(liftId);

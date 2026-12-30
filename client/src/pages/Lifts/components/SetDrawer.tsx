@@ -167,7 +167,7 @@ function SetForm({
       />
       <p className={styles.hint} aria-live='polite'>
         {beaten.length > 0 &&
-          `New max for ${formatBeatenReps(beaten, Number(reps))}`}
+          `New max for ${formatBeatenReps(beaten)}`}
       </p>
       {hasRequestFailed && (
         <SaveFailedMessage message='That did not work. Your changes are still here. Check your connection, then try again.' />

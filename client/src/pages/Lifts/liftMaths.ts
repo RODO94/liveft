@@ -103,6 +103,12 @@ export const findBeatenMaxes = (
     );
 };
 
-// "3 and 5 reps", for "New max for 3 and 5 reps".
-export const formatBeatenReps = (beaten: number[], reps: number): string =>
-  `${beaten.join(" and ")} ${reps === 1 ? "rep" : "reps"}`;
+// "1 rep", "1 and 5 reps", "1, 3 and 5 reps". The plural follows the highest count.
+export const formatBeatenReps = (beaten: number[]): string => {
+  const highest = beaten[beaten.length - 1];
+  const list =
+    beaten.length > 1
+      ? `${beaten.slice(0, -1).join(", ")} and ${highest}`
+      : String(highest);
+  return `${list} ${highest === 1 ? "rep" : "reps"}`;
+};
