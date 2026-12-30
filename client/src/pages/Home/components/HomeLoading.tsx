@@ -1,9 +1,9 @@
-import { CSSProperties, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import shared from "../../../ui/shared.module.css";
 import HomeHeader from "./HomeHeader";
 import HomeTitle from "./HomeTitle";
 import page from "./HomePage.module.css";
-import styles from "./HomeLoading.module.css";
+import SkeletonList from "../../../ui/SkeletonList/SkeletonList";
 
 const NAME_WIDTHS = [72, 112, 136, 88];
 
@@ -24,21 +24,7 @@ export default function HomeLoading() {
           <p role='status' className={shared.muted}>
             {message}
           </p>
-          <div className={styles.skeleton} aria-hidden='true'>
-            {NAME_WIDTHS.map((width, index) => (
-              <div
-                key={width}
-                className={styles.row}
-                style={{ "--delay": `${index * 120}ms` } as CSSProperties}
-              >
-                <div>
-                  <div className={styles.name} style={{ width }} />
-                  <div className={styles.detail} />
-                </div>
-                <div className={styles.weight} />
-              </div>
-            ))}
-          </div>
+          <SkeletonList nameWidths={NAME_WIDTHS} rowHeight='76px' />
         </section>
       </main>
     </div>
