@@ -80,3 +80,29 @@ export const findMonthlyBests = (
     .map(([month, weight]) => ({ month, weight }))
     .sort((a, b) => a.month.localeCompare(b.month));
 };
+
+// The rep counts a new set would set a max for (LIV-M5): its own reps and any
+// lower number where nothing logged so far is as heavy.
+export const findBeatenMaxes = (
+  records: LiftRecord[],
+  reps: number,
+  weight: number
+): number[] => {
+  const repCounts = new Set(
+    records.map((record) => record.reps ?? 0).filter((count) => count > 0)
+  );
+  repCounts.add(reps);
+  return [...repCounts]
+    .sort((a, b) => a - b)
+    .filter(
+      (count) =>
+        count <= reps &&
+        !records.some(
+          (record) => (record.reps ?? 0) >= count && record.weight >= weight
+        )
+    );
+};
+
+// "3 and 5 reps", for "New max for 3 and 5 reps".
+export const formatBeatenReps = (beaten: number[], reps: number): string =>
+  `${beaten.join(" and ")} ${reps === 1 ? "rep" : "reps"}`;

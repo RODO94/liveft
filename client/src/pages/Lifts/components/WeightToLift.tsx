@@ -1,6 +1,5 @@
-import { useState } from "react";
 import { cx } from "../cx";
-import { formatReps, weightForPercent } from "../liftMaths";
+import { formatReps } from "../liftMaths";
 import shared from "../shared.module.css";
 import styles from "./WeightToLift.module.css";
 
@@ -11,14 +10,22 @@ const stepClass = cx(shared.button, shared.outlineButton, styles.step);
 interface WeightToLiftProps {
   reps: number;
   maxWeight: number;
+  percent: number;
+  weight: number; // the rounded result, worked out by the page (LIV-W2)
+  onPercentChange: (percent: number) => void;
 }
 
 // What to lift today: a percentage of the max for the chosen reps (LIV-M3),
 // rounded to 0.25 kg (LIV-W2).
-export default function WeightToLift({ reps, maxWeight }: WeightToLiftProps) {
-  const [percent, setPercent] = useState(80);
+export default function WeightToLift({
+  reps,
+  maxWeight,
+  percent,
+  weight,
+  onPercentChange,
+}: WeightToLiftProps) {
   const moveBy = (amount: number) =>
-    setPercent((current) => Math.min(100, Math.max(0, current + amount)));
+    onPercentChange(Math.min(100, Math.max(0, percent + amount)));
 
   return (
     <section aria-labelledby='weight-to-lift'>
@@ -26,7 +33,7 @@ export default function WeightToLift({ reps, maxWeight }: WeightToLiftProps) {
         {`Weight to lift for ${formatReps(reps)}`}
       </h2>
       <output htmlFor='percent' className={styles.result}>
-        {`${weightForPercent(maxWeight, percent)} kg`}
+        {`${weight} kg`}
       </output>
       <label
         htmlFor='percent'
@@ -46,7 +53,7 @@ export default function WeightToLift({ reps, maxWeight }: WeightToLiftProps) {
           max={100}
           step={PERCENT_STEP}
           value={percent}
-          onChange={(event) => setPercent(Number(event.target.value))}
+          onChange={(event) => onPercentChange(Number(event.target.value))}
         />
         <button className={stepClass} type='button' aria-label={`${PERCENT_STEP}% more`} onClick={() => moveBy(PERCENT_STEP)}>
           +

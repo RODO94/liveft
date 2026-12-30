@@ -1,0 +1,10 @@
+/* Reserves no space when empty, so the form does not jump (STA-05). */
+.hint {
+  margin: 0;
+  color: var(--color-bg-action);
+  font-weight: 600;
+}
+
+.hint:empty {
+  display: none;
+}

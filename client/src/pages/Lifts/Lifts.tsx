@@ -1,7 +1,6 @@
 import { useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useLiftStore } from "../../store/liftStore";
-import AddLiftModal from "../Home/components/AddLiftModal/AddLiftModal";
 import LiftHeader from "./components/LiftHeader";
 import LiftNotice from "./components/LiftNotice";
 import LoadFailed from "./components/LoadFailed";
@@ -9,6 +8,7 @@ import MaxByReps from "./components/MaxByReps";
 import NoLiftRecords from "./components/NoLiftRecords";
 import ProgressChart from "./components/ProgressChart";
 import RecentLifts from "./components/RecentLifts";
+import SetDrawer, { SetDrawerSession } from "./components/SetDrawer";
 import TargetDrawer from "./components/TargetDrawer";
 import TargetSection from "./components/TargetSection";
 import WeightToLift from "./components/WeightToLift";
@@ -17,6 +17,7 @@ import {
   findRepMaxes,
   formatReps,
   newestFirst,
+  weightForPercent,
 } from "./liftMaths";
 import { cx } from "./cx";
 import shared from "./shared.module.css";
@@ -26,13 +27,14 @@ export default function Lifts() {
   const navigate = useNavigate();
   const { liftId } = useParams({ from: "/lift/$liftId" });
   const [isLogOpen, setIsLogOpen] = useState(false);
+  const [logSession, setLogSession] = useState<SetDrawerSession | null>(null);
+  const [percent, setPercent] = useState(80);
   const [isTargetOpen, setIsTargetOpen] = useState(false);
   const [pickedReps, setPickedReps] = useState<number | null>(null);
 
   const {
     recordsForOneLift,
     currentLift,
-    usersLifts,
     currentTarget,
     hasTargetLoadFailed,
     hasLoadFailed,
@@ -63,10 +65,27 @@ export default function Lifts() {
     repMaxes.find((repMax) => repMax.reps === latestReps) ??
     repMaxes[0];
 
-  const logLabel = (() => {
-    if (!selectedMax) return `Log ${liftName.toLowerCase()}`;
-    return `Log ${formatReps(selectedMax.reps)}`;
-  })();
+  const todayWeight = selectedMax
+    ? weightForPercent(selectedMax.record.weight, percent)
+    : 0;
+  const logLabel =
+    selectedMax && todayWeight > 0
+      ? `Log ${todayWeight} kg for ${formatReps(selectedMax.reps)}`
+      : `Log ${liftName.toLowerCase()}`;
+
+  // LIV-L2: the log drawer opens with today's weight and the chosen reps.
+  const openLogDrawer = () => {
+    if (!currentLift) return;
+    setLogSession({
+      mode: "log",
+      liftId: currentLift.id,
+      liftName,
+      existingRecords: records,
+      initialWeight: todayWeight > 0 ? String(todayWeight) : "",
+      initialReps: selectedMax ? String(selectedMax.reps) : "",
+    });
+    setIsLogOpen(true);
+  };
 
   return (
     <main className={styles.page}>
@@ -88,6 +107,9 @@ export default function Lifts() {
                 <WeightToLift
                   reps={selectedMax.reps}
                   maxWeight={selectedMax.record.weight}
+                  percent={percent}
+                  weight={todayWeight}
+                  onPercentChange={setPercent}
                 />
                 <ProgressChart
                   reps={selectedMax.reps}
@@ -125,7 +147,7 @@ export default function Lifts() {
             <button
               type='button'
               className={cx(shared.button, shared.primaryButton)}
-              onClick={() => setIsLogOpen(true)}
+              onClick={openLogDrawer}
             >
               {logLabel}
             </button>
@@ -135,11 +157,12 @@ export default function Lifts() {
 
       {currentLift && (
         <>
-          <AddLiftModal
+          <SetDrawer
+            session={logSession}
             open={isLogOpen}
-            handleClose={setIsLogOpen}
-            lifts={usersLifts}
-            initialLift={currentLift}
+            onClose={() => setIsLogOpen(false)}
+            onExited={() => setLogSession(null)}
+            onLogged={setPickedReps}
           />
           <TargetDrawer
             liftId={currentLift.id}

@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useRef } from "react";
+import { ReactNode, useEffect, useId, useRef } from "react";
 import shared from "../shared.module.css";
 import styles from "./EditDrawer.module.css";
 
@@ -18,6 +18,7 @@ export default function EditDrawer({
   children,
 }: EditDrawerProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -30,7 +31,7 @@ export default function EditDrawer({
     <dialog
       className={styles.sheet}
       ref={dialogRef}
-      aria-labelledby='edit-drawer-title'
+      aria-labelledby={titleId}
       onClose={() => {
         onClose();
         onExited?.();
@@ -40,7 +41,7 @@ export default function EditDrawer({
       }}
     >
       <div className={styles.titleRow}>
-        <h2 id='edit-drawer-title' className={shared.heading}>
+        <h2 id={titleId} className={shared.heading}>
           {title}
         </h2>
         <button type='button' className={styles.cancel} onClick={onClose}>

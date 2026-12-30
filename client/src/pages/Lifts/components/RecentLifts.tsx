@@ -5,7 +5,7 @@ import { formatReps, isRepMax, RepMax } from "../liftMaths";
 import { cx } from "../cx";
 import shared from "../shared.module.css";
 import { pluraliseLiftName } from "../utils";
-import RecordDrawer from "./RecordDrawer";
+import SetDrawer from "./SetDrawer";
 import styles from "./RecentLifts.module.css";
 
 const FEWER_COUNT = 5;
@@ -80,8 +80,8 @@ export default function RecentLifts({
           {isShowingAll ? "Show fewer" : `Show all ${records.length} ${things}`}
         </button>
       )}
-      <RecordDrawer
-        record={editedRecord}
+      <SetDrawer
+        session={editedRecord ? { mode: "edit", record: editedRecord } : null}
         open={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         onExited={() => setEditedRecord(null)}

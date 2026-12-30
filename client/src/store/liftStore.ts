@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import { create } from "zustand";
 import { Lift, LiftRecord, UserLiftTarget } from "../types/lifts";
 import {
@@ -7,6 +8,11 @@ import {
   updateLiftRecord,
 } from "../requests/liftRecords";
 import { getAllLifts } from "../requests/lifts";
+import {
+  findBeatenMaxes,
+  formatBeatenReps,
+  formatReps,
+} from "../pages/Lifts/liftMaths";
 import {
   addNewTarget,
   getTargetById,
@@ -34,6 +40,10 @@ interface LiftState {
   fetchCurrentLift: (liftId: string) => Promise<boolean>;
   loadLiftPage: (liftId: string) => Promise<void>;
   refreshStore: (liftId: string) => Promise<void>;
+  logRecord: (
+    liftId: string,
+    set: Pick<LiftRecord, "weight"> & { reps: number }
+  ) => Promise<boolean>;
   updateRecord: (
     record: LiftRecord,
     changes: Pick<LiftRecord, "weight" | "reps">
@@ -116,6 +126,35 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     if (!haveRecords || !haveLift || !get().currentLift) {
       set({ hasLoadFailed: true });
     }
+  },
+  // Logs a set for today. Any earlier deletion becomes final (LIV-L5) and the
+  // notice says whether it was a new max (LIV-M5).
+  logRecord: async (liftId, { weight, reps }) => {
+    const userId = window.sessionStorage.getItem("userId");
+    if (!userId) return false;
+    const existing = get().recordsForOneLift;
+    const beaten = findBeatenMaxes(existing, reps, weight);
+    const heaviest = Math.max(0, ...existing.map((record) => record.weight));
+    const response = await addNewLiftRecord(userId, liftId, {
+      weight,
+      reps,
+      // Same format the logging modal has always stored.
+      date: dayjs(Date.now()).toString(),
+      isMax: weight > heaviest,
+    });
+    if (!response.success) {
+      console.error(response.error);
+      return false;
+    }
+    set({
+      deletedRecord: null,
+      hasRestoreFailed: false,
+      notice: beaten.length
+        ? `New max for ${formatBeatenReps(beaten, reps)}: ${weight} kg`
+        : `${weight} kg for ${formatReps(reps)} logged`,
+    });
+    await get().refreshStore(liftId);
+    return true;
   },
   updateRecord: async (record, { weight, reps }) => {
     const response = await updateLiftRecord(record.id, { weight, reps });

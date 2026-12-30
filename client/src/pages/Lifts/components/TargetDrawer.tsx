@@ -60,7 +60,9 @@ function TargetForm({
     const nextDateError = date ? null : "Choose the date you want to reach it by";
     setWeightError(nextWeightError);
     setDateError(nextDateError);
-    if (nextWeightError || nextDateError) return;
+    // ERR-07: move focus to the first field with an error.
+    if (nextWeightError) return document.getElementById("target-weight")?.focus();
+    if (nextDateError) return document.getElementById("target-date")?.focus();
 
     setIsBusy(true);
     setHasRequestFailed(false);

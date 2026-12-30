@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { LiftRecord } from "../../types/lifts";
 import {
+  findBeatenMaxes,
   findMonthlyBests,
+  formatBeatenReps,
   findRepMaxes,
   findRepsError,
   findWeightError,
@@ -111,5 +113,26 @@ describe("findMonthlyBests", () => {
       { month: "2026-12", weight: 110 },
     ]);
     expect(findMonthlyBests(records, 3)[0]).toEqual({ month: "2026-11", weight: 130 });
+  });
+});
+
+describe("findBeatenMaxes (LIV-M5)", () => {
+  const records = [record("a", 145, 5, "2026-10-30"), record("b", 150, 1, "2026-12-20")];
+
+  it("lists the rep counts a heavier set would take", () => {
+    expect(findBeatenMaxes(records, 5, 147.5)).toEqual([5]);
+  });
+
+  it("is empty when nothing is beaten", () => {
+    expect(findBeatenMaxes(records, 5, 140)).toEqual([]);
+  });
+
+  it("counts a first set at new reps", () => {
+    expect(findBeatenMaxes(records, 8, 100)).toEqual([8]);
+  });
+
+  it("formats the reps", () => {
+    expect(formatBeatenReps([1, 5], 5)).toBe("1 and 5 reps");
+    expect(formatBeatenReps([1], 1)).toBe("1 rep");
   });
 });
