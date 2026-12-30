@@ -32,11 +32,27 @@ Most use is one-handed on a phone. Keep the main action fixed at the bottom of t
 - **LIV-L1 SHOULD** Ask one thing per screen: which lift, then weight and reps, then confirmation.
 - **LIV-L2 SHOULD** Fill in the last set for that lift, and offer "Log another set" afterwards.
 - **LIV-L3 MUST** Check a new name against your own lifts, ignoring case. Offer the match instead. Lifts belong to one person, so another person's lift with the same name is not a match.
-- **LIV-L4 MUST** Save a new lift only with its first set.
+- **LIV-L4 MUST** Let people add lifts before logging them, so they can build a list first. Show "Not logged yet" until the first set. Never save a lift without a name and a main area (LIV-F1).
 - **LIV-L5 MUST** Offer Undo after logging or deleting. One exception, approved by the owner: deleting a whole lift (LIV-L7).
 - **LIV-L6 SHOULD** Add a search box to "Which lift?" at 8 or more lifts.
 - **LIV-L7 MUST** Deleting a whole lift asks first and offers no Undo. Reason: it removes every set and the target with it, and restoring all of that is more than Undo can do safely. The dialog says exactly what is lost, with real counts, and that it cannot be undone (MSG-04): "Delete squat? Its 3 sets and your target will be deleted. You cannot undo this." Leave out the target when there is none. Focus starts on Cancel (DLG-11) and the confirm button reads "Delete squat" (DLG-04). On success go to all lifts with a notice. On failure keep the dialog open and say what failed.
 - **LIV-L8 MUST** Lifts belong to one person. A person sees, logs to and deletes only their own lifts.
+
+## The lift list
+
+Designed for 20 or more lifts. "All lifts" and "Which lift?" use the same filters.
+
+- **LIV-F1 MUST** Give each lift one main area: chest, back, shoulders, arms, legs or core.
+- **LIV-F2 MUST** Store compound as a separate yes or no, not as an area. A squat is legs and compound.
+- **LIV-F3 SHOULD** Show a "Filters" button above the list from 8 lifts. It shows and hides the chips, starts closed, and has `aria-expanded`.
+- **LIV-F4 MUST** When filters are on and closed, say how many, "Filters (3)", and keep each one visible as a chip that removes it (FLT-01).
+- **LIV-F5 SHOULD** Let people pick several areas. Areas add together: chest and arms shows lifts in either. "Compound only" then narrows the result, so put it on its own line.
+- **LIV-F6 MUST** Make each chip a button with `aria-pressed`. A chosen chip turns white and gains a tick (CORE-02).
+- **LIV-F7 SHOULD** Apply filters at once, and say the result: "9 of 20 lifts". If nothing matches, say why and offer "Show all 20 lifts".
+- **LIV-F8 SHOULD** Keep filters in the URL, and carry them from "All lifts" to "Which lift?" and back (FLT-09, NAV-13).
+- **LIV-F9 SHOULD** Show the most recent lift first, and lifts not logged yet last. Each row on "All lifts" has the name, area, date, heaviest set, and the target if there is one. Do not add a separate targets section.
+- **LIV-F10 SHOULD** Let people add several lifts at once: tick them from a list grouped by area, or type a name and choose its area. Afterwards clear the filters, and show "2 lifts added" with Undo.
+- **LIV-F11 SHOULD** Log one dumbbell, not the pair, and say so: "14 kg each".
 
 ## Workouts
 
@@ -57,14 +73,14 @@ Most use is one-handed on a phone. Keep the main action fixed at the bottom of t
 | Secondary text, control edges | `#DCE3F7` | `#FCE8ED` |
 | Error text on the gradient | `#FFF0B8` | `#FFF0B8` |
 
-- **LIV-V3 SHOULD** Leave charts off the all lifts screen for now. Say the change in words: "Up 5 kg since October".
+- **LIV-V3 SHOULD** Leave charts off the all lifts screen for now. Say a target in words too: "10 kg to your 160 kg target".
 
 ## Motion
 
 - **LIV-A1 SHOULD** Slide a new page in 16px as it fades over the old one. Going back, slide the top page away to show the one beneath.
 - **LIV-A2 SHOULD** Mark a new max with a gold border that draws itself, glows, then settles. Say how much it went up: "Up 2.5 kg on your last best."
 - **LIV-A3 SHOULD** On the lift screen, put the gold ring on that rep count and on the message. Clear it when the message closes.
-- **LIV-A4 SHOULD** Mark a new lift the same way in white: "This is your starting point."
+- **LIV-A4 SHOULD** Mark the first set of a lift the same way in white: "This is your starting point."
 - **LIV-A5 MUST** Give an ordinary set no border, so gold keeps its meaning.
 
 | Token | Value |
