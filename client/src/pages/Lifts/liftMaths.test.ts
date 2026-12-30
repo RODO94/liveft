@@ -1,0 +1,115 @@
+import { describe, expect, it } from "vitest";
+import { LiftRecord } from "../../types/lifts";
+import {
+  findMonthlyBests,
+  findRepMaxes,
+  findRepsError,
+  findWeightError,
+  isRepMax,
+  roundToQuarterKg,
+  weightForPercent,
+} from "./liftMaths";
+
+const record = (
+  id: string,
+  weight: number,
+  reps: number | undefined,
+  date: string
+): LiftRecord => ({
+  id,
+  weight,
+  reps,
+  date,
+  liftId: "squat",
+  liftName: "Squat",
+  liftSlug: "squat",
+  userId: "u1",
+  isMax: false,
+});
+
+describe("rounding (LIV-W2)", () => {
+  it("rounds to the nearest 0.25 kg", () => {
+    expect(roundToQuarterKg(82.1)).toBe(82);
+    expect(roundToQuarterKg(82.13)).toBe(82.25);
+    expect(roundToQuarterKg(82.4)).toBe(82.5);
+  });
+
+  it("rounds a percentage of a max", () => {
+    expect(weightForPercent(145, 80)).toBe(116);
+    expect(weightForPercent(112.5, 85)).toBe(95.75);
+    expect(weightForPercent(100, 0)).toBe(0);
+  });
+});
+
+describe("weight input (LIV-W1, LIV-W3)", () => {
+  it("accepts quarter steps", () => {
+    ["82", "82.25", "82.5", "82.75"].forEach((text) =>
+      expect(findWeightError(text)).toBeNull()
+    );
+  });
+
+  it("rejects other values instead of rounding them", () => {
+    expect(findWeightError("82.3")).toContain("steps of 0.25");
+    expect(findWeightError("0")).toContain("above 0");
+    expect(findWeightError("")).toContain("above 0");
+  });
+});
+
+describe("reps input (LIV-M4)", () => {
+  it("requires a whole number above 0", () => {
+    expect(findRepsError("5")).toBeNull();
+    expect(findRepsError("")).not.toBeNull();
+    expect(findRepsError("0")).not.toBeNull();
+    expect(findRepsError("2.5")).not.toBeNull();
+  });
+});
+
+describe("findRepMaxes (LIV-M1, LIV-M2, LIV-M4)", () => {
+  const records = [
+    record("a", 145, 5, "2026-10-30"),
+    record("b", 130, 3, "2026-10-22"),
+    record("c", 150, 1, "2026-12-20"),
+    record("d", 100, undefined, "2026-12-25"),
+  ];
+
+  it("keeps one max per number of reps, lowest reps first", () => {
+    expect(findRepMaxes(records).map((max) => max.reps)).toEqual([1, 3, 5]);
+  });
+
+  it("counts a set towards its own reps and every lower number", () => {
+    const byReps = Object.fromEntries(
+      findRepMaxes(records).map((max) => [max.reps, max.record.weight])
+    );
+    expect(byReps).toEqual({ 1: 150, 3: 145, 5: 145 });
+  });
+
+  it("ignores records without reps", () => {
+    expect(findRepMaxes([record("d", 100, undefined, "2026-12-25")])).toEqual([]);
+  });
+
+  it("marks only a record's own reps max", () => {
+    const maxes = findRepMaxes(records);
+    expect(isRepMax(records[0], maxes)).toBe(true);
+    expect(isRepMax(records[1], maxes)).toBe(false);
+  });
+
+  it("prefers the newest record on a tie", () => {
+    const tied = [record("old", 100, 5, "2026-01-01"), record("new", 100, 5, "2026-02-01")];
+    expect(findRepMaxes(tied)[0].record.id).toBe("new");
+  });
+});
+
+describe("findMonthlyBests", () => {
+  it("takes the heaviest qualifying set each month", () => {
+    const records = [
+      record("a", 120, 5, "2026-11-05"),
+      record("b", 130, 3, "2026-11-20"),
+      record("c", 110, 5, "2026-12-02"),
+    ];
+    expect(findMonthlyBests(records, 5)).toEqual([
+      { month: "2026-11", weight: 120 },
+      { month: "2026-12", weight: 110 },
+    ]);
+    expect(findMonthlyBests(records, 3)[0]).toEqual({ month: "2026-11", weight: 130 });
+  });
+});

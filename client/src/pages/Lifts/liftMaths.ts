@@ -1,0 +1,82 @@
+import dayjs from "dayjs";
+import { LiftRecord } from "../../types/lifts";
+
+export const roundToQuarterKg = (weight: number): number =>
+  Math.round(weight * 4) / 4;
+
+export const isQuarterKgStep = (weight: number): boolean =>
+  Number.isFinite(weight) && (weight * 4) % 1 === 0;
+
+// Returns the error to show, or null when the text is a valid weight (LIV-W1, LIV-W3).
+export const findWeightError = (text: string): string | null => {
+  const weight = parseFloat(text);
+  if (!(weight > 0)) return "Enter a weight above 0, like 82.5";
+  if (!isQuarterKgStep(weight)) {
+    return "Enter a weight in steps of 0.25, like 82.25 or 82.5";
+  }
+  return null;
+};
+
+// Reps are required when logging (LIV-M4).
+export const findRepsError = (text: string): string | null => {
+  const reps = Number(text);
+  return Number.isInteger(reps) && reps > 0
+    ? null
+    : "Enter how many reps you did, like 5";
+};
+
+export const formatReps = (reps: number): string =>
+  `${reps} ${reps === 1 ? "rep" : "reps"}`;
+
+export const weightForPercent = (max: number, percent: number): number =>
+  roundToQuarterKg((max * percent) / 100);
+
+export const newestFirst = (records: LiftRecord[]): LiftRecord[] =>
+  records.slice().sort((a, b) => dayjs(b.date).valueOf() - dayjs(a.date).valueOf());
+
+export interface RepMax {
+  reps: number;
+  record: LiftRecord;
+}
+
+// One max per number of reps. A set counts towards its own reps and every
+// lower number (LIV-M1, LIV-M2). Records without reps never count (LIV-M4).
+// On a tie the newest record wins.
+export const findRepMaxes = (records: LiftRecord[]): RepMax[] => {
+  const withReps = newestFirst(records).filter((record) => (record.reps ?? 0) > 0);
+  const repCounts = [...new Set(withReps.map((record) => record.reps as number))];
+
+  return repCounts
+    .sort((a, b) => a - b)
+    .map((reps) => {
+      const best = withReps
+        .filter((record) => (record.reps as number) >= reps)
+        .reduce((top, record) => (record.weight > top.weight ? record : top));
+      return { reps, record: best };
+    });
+};
+
+export const isRepMax = (record: LiftRecord, repMaxes: RepMax[]): boolean =>
+  repMaxes.some((repMax) => repMax.record.id === record.id && repMax.reps === record.reps);
+
+export interface MonthlyBest {
+  month: string; // YYYY-MM
+  weight: number;
+}
+
+// The heaviest set each month that counts towards the chosen reps (LIV-M2).
+export const findMonthlyBests = (
+  records: LiftRecord[],
+  reps: number
+): MonthlyBest[] => {
+  const bestByMonth = new Map<string, number>();
+  records
+    .filter((record) => (record.reps ?? 0) >= reps)
+    .forEach((record) => {
+      const month = dayjs(record.date).format("YYYY-MM");
+      bestByMonth.set(month, Math.max(bestByMonth.get(month) ?? 0, record.weight));
+    });
+  return [...bestByMonth.entries()]
+    .map(([month, weight]) => ({ month, weight }))
+    .sort((a, b) => a.month.localeCompare(b.month));
+};

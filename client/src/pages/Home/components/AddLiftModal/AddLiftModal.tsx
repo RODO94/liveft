@@ -45,7 +45,7 @@ export default function AddLiftModal({
     startingLiftInformation
   );
 
-  const { refreshStore } = useLiftStore();
+  const { refreshStore, dismissNotice } = useLiftStore();
 
   const userId = window.sessionStorage.getItem("userId");
 
@@ -74,6 +74,8 @@ export default function AddLiftModal({
       };
 
     await addNewLiftRecord(userId, liftId, newLiftToAdd);
+    // A new set makes any earlier deletion final, so its Undo goes away.
+    dismissNotice();
     // Refreshes the lift page's records too, so its empty state clears.
     await refreshStore(liftId);
     resetAndCloseDialog();

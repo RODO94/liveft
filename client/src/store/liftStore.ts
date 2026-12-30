@@ -1,11 +1,17 @@
 import { create } from "zustand";
-import { Lift, LiftRecord } from "../types/lifts";
+import { Lift, LiftRecord, UserLiftTarget } from "../types/lifts";
 import {
   addNewLiftRecord,
   deleteLiftRecord,
   getUserLiftRecords,
+  updateLiftRecord,
 } from "../requests/liftRecords";
 import { getAllLifts } from "../requests/lifts";
+import {
+  addNewTarget,
+  getTargetById,
+  updateTarget,
+} from "../requests/liftTargets";
 
 interface LiftState {
   usersLifts: LiftRecord[];
@@ -16,13 +22,29 @@ interface LiftState {
   // The last record deleted, kept so it can be restored with Undo (LIV-L5).
   deletedRecord: LiftRecord | null;
   hasRestoreFailed: boolean;
-  fetchUsersLifts: () => Promise<void>;
+  // The lift page could not load its lift or records (STA-01).
+  hasLoadFailed: boolean;
+  // The one target for the current lift (LIV-T1). Null when none is set.
+  currentTarget: UserLiftTarget | null;
+  hasTargetLoadFailed: boolean;
+  // A short confirmation such as "Target saved", shown until dismissed (CORE-03).
+  notice: string;
+  fetchUsersLifts: () => Promise<boolean>;
   fetchRecordsForOneLift: (liftId: string) => Promise<void>;
-  fetchCurrentLift: (liftId: string) => Promise<void>;
+  fetchCurrentLift: (liftId: string) => Promise<boolean>;
+  loadLiftPage: (liftId: string) => Promise<void>;
   refreshStore: (liftId: string) => Promise<void>;
+  updateRecord: (
+    record: LiftRecord,
+    changes: Pick<LiftRecord, "weight" | "reps">
+  ) => Promise<boolean>;
+  saveTarget: (
+    liftId: string,
+    changes: Pick<UserLiftTarget, "weight" | "date">
+  ) => Promise<boolean>;
   deleteRecord: (record: LiftRecord) => Promise<boolean>;
   restoreDeletedRecord: () => Promise<void>;
-  forgetDeletedRecord: () => void;
+  dismissNotice: () => void;
 }
 
 export const useLiftStore = create<LiftState>()((set, get) => ({
@@ -31,18 +53,22 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
   currentLift: null,
   deletedRecord: null,
   hasRestoreFailed: false,
+  hasLoadFailed: false,
+  currentTarget: null,
+  hasTargetLoadFailed: false,
+  notice: "",
 
   fetchUsersLifts: async () => {
     try {
       const userId = window.sessionStorage.getItem("userId");
-      if (userId) {
-        const response = await getUserLiftRecords(userId);
-        if (response.success) {
-          set({ usersLifts: response.data });
-        }
-      }
+      if (!userId) return false;
+      const response = await getUserLiftRecords(userId);
+      if (!response.success) return false;
+      set({ usersLifts: response.data });
+      return true;
     } catch (error) {
       console.error("Error fetching lifts:", error);
+      return false;
     }
   },
   fetchRecordsForOneLift: async (liftId: string) => {
@@ -56,9 +82,79 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     const response = await getAllLifts();
     if (!response.success) {
       console.error("Error fetching lift:", response.error);
-      return;
+      return false;
     }
     set({ currentLift: response.data.find((lift) => lift.id === liftId) ?? null });
+    return true;
+  },
+  // Loads everything the lift page shows. Keeps the old data on screen while
+  // refreshing the same lift (STA-04), and clears it when the lift changes so
+  // a failure never shows another lift's name.
+  loadLiftPage: async (liftId: string) => {
+    const userId = window.sessionStorage.getItem("userId");
+    if (get().currentLift?.id !== liftId) {
+      set({ currentLift: null, recordsForOneLift: [], currentTarget: null });
+    }
+    set({ hasLoadFailed: false, hasTargetLoadFailed: false, notice: "" });
+
+    const [haveRecords, haveLift, targetResponse] = await Promise.all([
+      get().fetchUsersLifts(),
+      get().fetchCurrentLift(liftId),
+      userId ? getTargetById(userId, liftId) : null,
+    ]);
+    await get().fetchRecordsForOneLift(liftId);
+
+    if (targetResponse?.success) {
+      set({ currentTarget: targetResponse.data });
+    } else if (targetResponse && targetResponse.error.status === 404) {
+      set({ currentTarget: null });
+    } else if (targetResponse) {
+      console.error("Error fetching target:", targetResponse.error);
+      set({ hasTargetLoadFailed: true });
+    }
+
+    if (!haveRecords || !haveLift || !get().currentLift) {
+      set({ hasLoadFailed: true });
+    }
+  },
+  updateRecord: async (record, { weight, reps }) => {
+    const response = await updateLiftRecord(record.id, { weight, reps });
+    if (!response.success) {
+      console.error(response.error);
+      return false;
+    }
+    set({ deletedRecord: null, hasRestoreFailed: false, notice: "Changes saved" });
+    await get().refreshStore(record.liftId);
+    return true;
+  },
+  // A new target is created; an existing one is updated, so a lift never ends
+  // up with two (LIV-T1).
+  saveTarget: async (liftId, { weight, date }) => {
+    const userId = window.sessionStorage.getItem("userId");
+    if (!userId) return false;
+    const existing = get().currentTarget;
+    const target: UserLiftTarget = {
+      id: existing?.id ?? crypto.randomUUID(),
+      liftId,
+      userId,
+      weight,
+      date,
+      createdAt: existing?.createdAt ?? new Date().toISOString(),
+    };
+    const response = existing
+      ? await updateTarget(existing.id, target)
+      : await addNewTarget(userId, liftId, target);
+    if (!response.success) {
+      console.error(response.error);
+      return false;
+    }
+    set({
+      currentTarget: target,
+      deletedRecord: null,
+      hasRestoreFailed: false,
+      notice: "Target saved",
+    });
+    return true;
   },
   refreshStore: async (liftId: string) => {
     const { fetchUsersLifts, fetchRecordsForOneLift } = get();
@@ -71,7 +167,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       console.error(response.error);
       return false;
     }
-    set({ deletedRecord: record, hasRestoreFailed: false });
+    set({ deletedRecord: record, hasRestoreFailed: false, notice: "" });
     await get().refreshStore(record.liftId);
     return true;
   },
@@ -93,8 +189,10 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
       set({ hasRestoreFailed: true });
       return;
     }
-    set({ deletedRecord: null, hasRestoreFailed: false });
+    set({ deletedRecord: null, hasRestoreFailed: false, notice: `${deletedRecord.liftName} restored` });
     await refreshStore(liftId);
   },
-  forgetDeletedRecord: () => set({ deletedRecord: null, hasRestoreFailed: false }),
+  // Clears the message bar and makes any deletion final.
+  dismissNotice: () =>
+    set({ deletedRecord: null, hasRestoreFailed: false, notice: "" }),
 }));

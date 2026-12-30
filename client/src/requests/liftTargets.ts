@@ -59,16 +59,21 @@ export const addNewTarget = async (
 
 export const updateTarget = async (
   targetId: string,
-  updatedTarget: LiftTargetBase
+  updatedTarget: UserLiftTarget
 ): Result<UpdateReponse<LiftTargetBase>> => {
   try {
     z.string().parse(targetId);
     const partialTargetShape = LiftTargetShape.partial();
     partialTargetShape.parse(updatedTarget);
 
+    // The server builds a create payload from snake_case ids when the id is unknown.
     const { data } = await axios.put(
       `${apiUrl}/lift-targets/target/${targetId}`,
-      updatedTarget
+      {
+        ...updatedTarget,
+        user_id: updatedTarget.userId,
+        lift_id: updatedTarget.liftId,
+      }
     );
     UpdateSuccessResponse.parse(data);
     return { success: true, data };
