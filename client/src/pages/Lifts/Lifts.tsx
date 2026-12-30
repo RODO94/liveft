@@ -17,7 +17,6 @@ import WorkoutSection from "./components/WorkoutSection";
 import {
   findMonthlyBests,
   findRepMaxes,
-  formatReps,
   newestFirst,
   weightForPercent,
 } from "../../lifts/liftMaths";
@@ -70,10 +69,7 @@ export default function Lifts() {
   const todayWeight = selectedMax
     ? weightForPercent(selectedMax.record.weight, percent)
     : 0;
-  const logLabel =
-    selectedMax && todayWeight > 0
-      ? `Log ${todayWeight} kg for ${formatReps(selectedMax.reps)}`
-      : `Log ${liftName.toLowerCase()}`;
+  const logLabel = `Log new ${liftName.toLowerCase()}`;
 
   // LIV-L2: the log drawer opens with today's weight and the chosen reps.
   const openLogDrawer = () => {
