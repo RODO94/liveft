@@ -5,6 +5,13 @@
   Routes and the steps inside /log both use the browser's view transitions.
   Without support, or with reduced motion (distance 0), the page just fades.
 */
+/* The overlay that holds the snapshots sits above the page and would take
+   taps for its whole duration. Let them through to the new page, so nothing
+   waits for an animation before it can be used (MOT-02). */
+::view-transition {
+  pointer-events: none;
+}
+
 ::view-transition-group(root) {
   animation-duration: var(--duration-page);
 }

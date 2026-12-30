@@ -19,9 +19,6 @@
 .glow {
   fill: none;
   stroke: var(--ring-color);
-  width: calc(100% - 2px);
-  height: calc(100% - 2px);
-  rx: var(--ring-radius, 8px);
 }
 
 .line {
