@@ -27,7 +27,7 @@ export const Home = () => {
 
   return (
     <div className={styles.page} data-theme='red'>
-      <div className={styles.scroller}>
+      <div className={styles.scroller} data-scroll-restoration-id='all-lifts'>
         <HomeHeader />
         <main className={styles.main}>
           {hasLoadFailed ? (

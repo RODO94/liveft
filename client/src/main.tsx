@@ -12,6 +12,10 @@ import { directionBetween } from "./ui/pageTransition";
 // Create a new router instance
 const router = createRouter({
   routeTree,
+  // NAV-13: Back returns to where you were in a list. Scrolling happens
+  // inside each page's scroller, so a scroller that should be restored
+  // carries a data-scroll-restoration-id.
+  scrollRestoration: true,
   // LIV-A1: every navigation is a page transition, in the right direction.
   defaultViewTransition: {
     types: ({ fromLocation, toLocation }) => [
