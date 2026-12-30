@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLiftStore } from "../../../store/liftStore";
 import styles from "./HomeNotice.module.css";
 
@@ -11,15 +11,20 @@ export default function HomeNotice() {
 
   useEffect(() => dismissHomeNotice, [dismissHomeNotice]);
 
+  // LIV-03: the store sets the message before this page mounts, so the
+  // container renders empty first and the text arrives after mount.
+  const [message, setMessage] = useState("");
+  useEffect(() => setMessage(homeNotice), [homeNotice]);
+
   return (
     <div
       role='status'
       className={styles.status}
-      data-has-message={Boolean(homeNotice)}
+      data-has-message={Boolean(message)}
     >
-      {homeNotice && (
+      {message && (
         <div className={styles.bar}>
-          <span>{homeNotice}</span>
+          <span>{message}</span>
           <button type='button' className={styles.close} onClick={dismissHomeNotice}>
             Close
           </button>

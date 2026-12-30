@@ -1,7 +1,7 @@
 import { RequestHandler } from "express";
 import { prisma } from "../database.js";
 import { liftTargetSchema, MappedLiftTarget } from "../types/liftTargets.js";
-import { parseUUID } from "./utils.js";
+import { findOwnLift, parseUUID } from "./utils.js";
 import { CreateReponse, UpdateReponse } from "../types/utils.js";
 import { UUID } from "crypto";
 import { z } from "zod";
@@ -81,6 +81,10 @@ export const addNewTarget: RequestHandler = async (req, res) => {
     const parsedUserId = z.string().parse(userId);
     const parsedLiftId = z.string().parse(liftId);
     parseUUID(parsedUserId, parsedLiftId);
+    if (!(await findOwnLift(parsedUserId, parsedLiftId))) {
+      res.status(404).send("Lift not found");
+      return;
+    }
 
     const existingTarget = await prisma.liftTargets.findFirst({
       where: { user_id: parsedUserId, lift_id: parsedLiftId },
@@ -133,12 +137,24 @@ export const updateTarget: RequestHandler = async (req, res) => {
     const parsedTargetId = z.string().parse(targetId);
 
     const partialSchema = liftTargetSchema.partial();
-    const updatedTarget = partialSchema.parse(req.body);
+    const requestedTarget = partialSchema.parse(req.body);
+    const existingTarget = await prisma.liftTargets.findFirst({
+      where: { id: parsedTargetId },
+    });
+    // The target's owner is fixed: from the stored row, or from the request
+    // when this creates one. Either way its lift must be the owner's (LIV-L8).
+    const ownerId = existingTarget?.user_id ?? requestedTarget.user_id;
+    const liftId = requestedTarget.lift_id ?? existingTarget?.lift_id;
+    if (!ownerId || !liftId || !(await findOwnLift(ownerId, liftId))) {
+      res.status(404).send("Lift not found");
+      return;
+    }
+    const updatedTarget = { ...requestedTarget, user_id: undefined };
     const createTarget = liftTargetSchema.parse({
       ...updatedTarget,
       id: crypto.randomUUID(),
-      user_id: updatedTarget.user_id,
-      lift_id: updatedTarget.lift_id,
+      user_id: ownerId,
+      lift_id: liftId,
       created_at: new Date().toLocaleString("en-GB"),
     });
 

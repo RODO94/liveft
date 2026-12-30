@@ -2,6 +2,7 @@ import { RequestHandler } from "express";
 import { z } from "zod";
 import { prisma } from "../database.js";
 import {
+  findOwnLift,
   parseUUID,
   transformFieldNamesForDb,
   updateMaxRecord,
@@ -78,6 +79,10 @@ export const addNewRecord: RequestHandler = async (req, res) => {
     const parsedUserId = z.string().parse(userId);
     const parsedLiftId = z.string().parse(liftId);
     parseUUID(parsedUserId, parsedLiftId);
+    if (!(await findOwnLift(parsedUserId, parsedLiftId))) {
+      res.status(404).send("Lift not found");
+      return;
+    }
     const mapToColumnNames = {
       reps: req.body.reps,
       weight: req.body.weight,
@@ -125,7 +130,23 @@ export const updateRecord: RequestHandler = async (req, res) => {
 
     const mappedFields = transformFieldNamesForDb(req.body);
     const partialSchema = liftRecordsSchema.partial();
-    const updatedRecord = partialSchema.parse(mappedFields);
+    // A set never changes owner, so user_id is dropped. It may move to another
+    // lift only if that lift is the same person's (LIV-L8).
+    const updatedRecord = { ...partialSchema.parse(mappedFields), user_id: undefined };
+    const existingRecord = await prisma.liftRecords.findFirst({
+      where: { id: parsedRecordId },
+    });
+    if (!existingRecord) {
+      res.status(404).send("Record could not be found");
+      return;
+    }
+    if (
+      updatedRecord.lift_id &&
+      !(await findOwnLift(existingRecord.user_id, updatedRecord.lift_id))
+    ) {
+      res.status(404).send("Lift not found");
+      return;
+    }
 
     const newLiftRecord = await prisma.liftRecords.update({
       where: { id: parsedRecordId },
