@@ -15,6 +15,7 @@ import TargetSection from "./components/TargetSection";
 import WeightToLift from "./components/WeightToLift";
 import WorkoutSection from "./components/WorkoutSection";
 import {
+  findHeaviestMax,
   findMonthlyBests,
   findRepMaxes,
   newestFirst,
@@ -59,12 +60,11 @@ export default function Lifts() {
   const hasRecords = records.length > 0;
   const heaviestWeight = Math.max(0, ...records.map((record) => record.weight));
 
-  // Start on the reps of the latest set, or the lowest reps with a max.
-  const latestReps = records[0]?.reps;
+  // Open on the heaviest max, from user feedback; picking or logging a set
+  // moves to those reps.
   const selectedMax =
     repMaxes.find((repMax) => repMax.reps === pickedReps) ??
-    repMaxes.find((repMax) => repMax.reps === latestReps) ??
-    repMaxes[0];
+    findHeaviestMax(repMaxes);
 
   const todayWeight = selectedMax
     ? weightForPercent(selectedMax.record.weight, percent)
