@@ -17,16 +17,27 @@ export default function ProgressChart({
   liftName: string;
   monthlyBests: MonthlyBest[];
 }) {
+  // One month is a single dot, which cannot say whether the max is going up.
+  if (monthlyBests.length < 2) {
+    return (
+      <section aria-labelledby='progress'>
+        <h2 id='progress' className={shared.heading}>
+          {`Is your ${reps}-rep max going up?`}
+        </h2>
+        <p className={cx(shared.muted, styles.note)}>
+          Log a set in another month to see your progress.
+        </p>
+      </section>
+    );
+  }
+
   const weights = monthlyBests.map((best) => best.weight);
   const low = Math.min(...weights) - 20;
   const high = Math.max(...weights) + 5;
   const yFor = (weight: number) => 152 - ((weight - low) / (high - low)) * 124;
 
   const points = monthlyBests.map((best, index) => {
-    const x =
-      monthlyBests.length > 1
-        ? 32 + (index * 278) / (monthlyBests.length - 1)
-        : WIDTH / 2;
+    const x = 32 + (index * 278) / (monthlyBests.length - 1);
     const y = yFor(best.weight);
     const isDip =
       index > 0 &&
