@@ -40,7 +40,7 @@
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 80px;
+  min-height: 5rem;
   padding: 0;
   border: 0;
   background: transparent;
@@ -57,14 +57,14 @@
 .liftName {
   display: block;
   font-size: 1.25rem;
-  line-height: 28px;
+  line-height: 1.75rem;
   font-weight: 600;
 }
 
 .last {
   display: block;
   font-size: 0.875rem;
-  line-height: 20px;
+  line-height: 1.25rem;
   color: var(--color-text-muted);
 }
 
