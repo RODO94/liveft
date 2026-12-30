@@ -1,8 +1,8 @@
-import { useMemo, useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useMemo } from "react";
 import { useLiftStore } from "../../store/liftStore";
 import { cx } from "../../ui/cx";
 import shared from "../../ui/shared.module.css";
-import AddLiftModal from "./components/AddLiftModal/AddLiftModal";
 import HomeEmpty from "./components/HomeEmpty";
 import HomeFailed from "./components/HomeFailed";
 import HomeHeader from "./components/HomeHeader";
@@ -14,7 +14,6 @@ import { summariseLifts, summariseTarget } from "./summariseLifts";
 export const Home = () => {
   const { usersLifts, targetsByLiftId, hasTargetsLoadFailed, hasLoadFailed } =
     useLiftStore();
-  const [isLogOpen, setIsLogOpen] = useState(false);
 
   const summaries = useMemo(() => summariseLifts(usersLifts), [usersLifts]);
   const targets = useMemo(
@@ -47,20 +46,14 @@ export const Home = () => {
       </div>
       {!hasLoadFailed && (
         <div className={styles.footer}>
-          <button
-            type='button'
-            className={cx(shared.button, shared.primaryButton)}
-            onClick={() => setIsLogOpen(true)}
+          <Link
+            to='/log'
+            className={cx(shared.button, shared.primaryButton, shared.fullWidth)}
           >
             Log a lift
-          </button>
+          </Link>
         </div>
       )}
-      <AddLiftModal
-        open={isLogOpen}
-        handleClose={setIsLogOpen}
-        lifts={usersLifts}
-      />
     </div>
   );
 };

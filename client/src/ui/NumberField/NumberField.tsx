@@ -11,6 +11,7 @@ interface NumberFieldProps {
   lessLabel: string;
   moreLabel: string;
   onChange: (value: string) => void;
+  variant?: "drawer" | "page";
 }
 
 // A number input with minus and plus buttons. The value stays a string so
@@ -26,18 +27,33 @@ export default function NumberField({
   lessLabel,
   moreLabel,
   onChange,
+  variant = "drawer",
 }: NumberFieldProps) {
   const errorId = `${id}-error`;
   const moveBy = (amount: number) =>
     onChange(String(Math.max(0, (parseFloat(value) || 0) + amount)));
 
   return (
-    <div>
+    <div data-variant={variant}>
       <label htmlFor={id} className={styles.label}>
         {label}
       </label>
       {error && (
         <p id={errorId} className={styles.error}>
+          <svg
+            className={styles.errorIcon}
+            aria-hidden='true'
+            width='20'
+            height='20'
+            viewBox='0 0 20 20'
+            fill='none'
+            stroke='currentColor'
+            strokeWidth='2'
+            strokeLinecap='round'
+          >
+            <circle cx='10' cy='10' r='8' />
+            <path d='M10 6v5M10 14v0.01' />
+          </svg>
           {error}
         </p>
       )}

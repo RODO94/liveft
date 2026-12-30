@@ -112,3 +112,40 @@ export const formatBeatenReps = (beaten: number[]): string => {
       : String(highest);
   return `${list} ${highest === 1 ? "rep" : "reps"}`;
 };
+
+export interface MaxHint {
+  text: string;
+  isNewMax: boolean;
+}
+
+// What to say about a set before it is logged (LIV-M5). A set counts towards
+// its own reps and every lower number (LIV-M2).
+export const describeMaxHint = (
+  records: LiftRecord[],
+  liftName: string,
+  weightText: string,
+  repsText: string
+): MaxHint => {
+  if (records.length === 0) {
+    return { text: `This will be your first ${liftName.toLowerCase()}`, isNewMax: false };
+  }
+  const reps = Number(repsText);
+  const weight = parseFloat(weightText);
+  if (!Number.isInteger(reps) || reps < 1) {
+    return { text: "Enter your reps to see your max", isNewMax: false };
+  }
+  const best = Math.max(
+    0,
+    ...records
+      .filter((record) => (record.reps ?? 0) >= reps)
+      .map((record) => record.weight)
+  );
+  if (isQuarterKgStep(weight) && weight > best) {
+    const gain = best ? `, up ${roundToQuarterKg(weight - best)} kg` : "";
+    return { text: `New ${reps}-rep max${gain}`, isNewMax: true };
+  }
+  return {
+    text: best ? `Your ${reps}-rep max is ${best} kg` : `No ${reps}-rep max yet`,
+    isNewMax: false,
+  };
+};

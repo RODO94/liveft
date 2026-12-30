@@ -7,7 +7,7 @@ import {
   getUserLiftRecords,
   updateLiftRecord,
 } from "../requests/liftRecords";
-import { getAllLifts } from "../requests/lifts";
+import { addNewLift, getAllLifts } from "../requests/lifts";
 import {
   findBeatenMaxes,
   formatBeatenReps,
@@ -18,6 +18,8 @@ import {
   getTargetById,
   updateTarget,
 } from "../requests/liftTargets";
+
+export type LoggedSet = Pick<LiftRecord, "weight"> & { reps: number };
 
 interface LiftState {
   usersLifts: LiftRecord[];
@@ -38,16 +40,24 @@ interface LiftState {
   // Targets for every lift on the all lifts page, keyed by lift id (LIV-T1).
   targetsByLiftId: Record<string, UserLiftTarget>;
   hasTargetsLoadFailed: boolean;
+  // Every lift in the shared list, for choosing a lift to log (LIV-L3).
+  allLifts: Lift[];
   fetchUsersLifts: () => Promise<boolean>;
   fetchRecordsForOneLift: (liftId: string) => Promise<void>;
   fetchCurrentLift: (liftId: string) => Promise<boolean>;
   loadLiftPage: (liftId: string) => Promise<void>;
   loadHomePage: () => Promise<void>;
+  loadLogPage: () => Promise<void>;
   refreshStore: (liftId: string) => Promise<void>;
-  logRecord: (
-    liftId: string,
-    set: Pick<LiftRecord, "weight"> & { reps: number }
-  ) => Promise<boolean>;
+  // Both return the new record's id, or null when the set was not saved.
+  logRecord: (liftId: string, set: LoggedSet) => Promise<string | null>;
+  // A new lift is saved only together with its first set (LIV-L4).
+  logNewLift: (
+    lift: Lift,
+    set: LoggedSet,
+    isLiftSaved: boolean
+  ) => Promise<{ isLiftSaved: boolean; recordId: string | null }>;
+  undoLoggedRecord: (liftId: string, recordId: string) => Promise<boolean>;
   updateRecord: (
     record: LiftRecord,
     changes: Pick<LiftRecord, "weight" | "reps">
@@ -73,6 +83,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
   notice: "",
   targetsByLiftId: {},
   hasTargetsLoadFailed: false,
+  allLifts: [],
 
   fetchUsersLifts: async () => {
     try {
@@ -157,12 +168,22 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     });
     set({ targetsByLiftId, hasTargetsLoadFailed: hasFailure });
   },
+  // Loads what the log screens need: the user's records and the shared list.
+  loadLogPage: async () => {
+    set({ hasLoadFailed: false, notice: "" });
+    const [haveRecords, response] = await Promise.all([
+      get().fetchUsersLifts(),
+      getAllLifts(),
+    ]);
+    if (response.success) set({ allLifts: response.data });
+    if (!haveRecords || !response.success) set({ hasLoadFailed: true });
+  },
   // Logs a set for today. Any earlier deletion becomes final (LIV-L5) and the
   // notice says whether it was a new max (LIV-M5).
   logRecord: async (liftId, { weight, reps }) => {
     const userId = window.sessionStorage.getItem("userId");
-    if (!userId) return false;
-    const existing = get().recordsForOneLift;
+    if (!userId) return null;
+    const existing = get().usersLifts.filter((record) => record.liftId === liftId);
     const beaten = findBeatenMaxes(existing, reps, weight);
     const heaviest = Math.max(0, ...existing.map((record) => record.weight));
     const response = await addNewLiftRecord(userId, liftId, {
@@ -174,7 +195,7 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
     });
     if (!response.success) {
       console.error(response.error);
-      return false;
+      return null;
     }
     set({
       deletedRecord: null,
@@ -183,6 +204,27 @@ export const useLiftStore = create<LiftState>()((set, get) => ({
         ? `New max for ${formatBeatenReps(beaten)}: ${weight} kg`
         : `${weight} kg for ${formatReps(reps)} logged`,
     });
+    await get().refreshStore(liftId);
+    return response.data.id;
+  },
+  logNewLift: async (lift, loggedSet, isLiftSaved) => {
+    if (!isLiftSaved) {
+      const response = await addNewLift(lift);
+      if (!response.success) {
+        console.error(response.error);
+        return { isLiftSaved: false, recordId: null };
+      }
+      set({ allLifts: [...get().allLifts, lift] });
+    }
+    return { isLiftSaved: true, recordId: await get().logRecord(lift.id, loggedSet) };
+  },
+  // Undo for a set that was just logged. Deletes are permanent on the server.
+  undoLoggedRecord: async (liftId, recordId) => {
+    const response = await deleteLiftRecord(recordId);
+    if (!response.success) {
+      console.error(response.error);
+      return false;
+    }
     await get().refreshStore(liftId);
     return true;
   },

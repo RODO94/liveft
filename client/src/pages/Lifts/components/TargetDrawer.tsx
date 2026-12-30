@@ -6,8 +6,8 @@ import { findWeightError } from "../../../lifts/liftMaths";
 import { cx } from "../../../ui/cx";
 import shared from "../../../ui/shared.module.css";
 import EditDrawer, { SaveFailedMessage } from "./EditDrawer";
-import NumberField from "./NumberField";
-import fieldStyles from "./NumberField.module.css";
+import NumberField from "../../../ui/NumberField/NumberField";
+import fieldStyles from "../../../ui/NumberField/NumberField.module.css";
 import styles from "./TargetDrawer.module.css";
 
 interface TargetDrawerProps {

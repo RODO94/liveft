@@ -60,3 +60,15 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+.fullWidth {
+  width: 100%;
+  min-height: 56px;
+  font-size: 1.125rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  text-decoration: none;
+}

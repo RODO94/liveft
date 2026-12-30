@@ -9,10 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as LogRouteImport } from './routes/log'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LiftLiftIdRouteImport } from './routes/lift.$liftId'
 
+const LogRoute = LogRouteImport.update({
+  id: '/log',
+  path: '/log',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HomeRoute = HomeRouteImport.update({
   id: '/home',
   path: '/home',
@@ -32,35 +38,46 @@ const LiftLiftIdRoute = LiftLiftIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/home': typeof HomeRoute
+  '/log': typeof LogRoute
   '/lift/$liftId': typeof LiftLiftIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/home': typeof HomeRoute
+  '/log': typeof LogRoute
   '/lift/$liftId': typeof LiftLiftIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/home': typeof HomeRoute
+  '/log': typeof LogRoute
   '/lift/$liftId': typeof LiftLiftIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/home' | '/lift/$liftId'
+  fullPaths: '/' | '/home' | '/log' | '/lift/$liftId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/home' | '/lift/$liftId'
-  id: '__root__' | '/' | '/home' | '/lift/$liftId'
+  to: '/' | '/home' | '/log' | '/lift/$liftId'
+  id: '__root__' | '/' | '/home' | '/log' | '/lift/$liftId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   HomeRoute: typeof HomeRoute
+  LogRoute: typeof LogRoute
   LiftLiftIdRoute: typeof LiftLiftIdRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/log': {
+      id: '/log'
+      path: '/log'
+      fullPath: '/log'
+      preLoaderRoute: typeof LogRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/home': {
       id: '/home'
       path: '/home'
@@ -88,6 +105,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   HomeRoute: HomeRoute,
+  LogRoute: LogRoute,
   LiftLiftIdRoute: LiftLiftIdRoute,
 }
 export const routeTree = rootRouteImport

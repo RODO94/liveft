@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { LiftRecord } from "../types/lifts";
 import {
+  describeMaxHint,
   findBeatenMaxes,
   findMonthlyBests,
   formatBeatenReps,
@@ -139,5 +140,34 @@ describe("findBeatenMaxes (LIV-M5)", () => {
   it("joins several counts", () => {
     expect(formatBeatenReps([1, 5])).toBe("1 and 5 reps");
     expect(formatBeatenReps([1, 3, 5])).toBe("1, 3 and 5 reps");
+  });
+});
+
+describe("describeMaxHint (LIV-M5)", () => {
+  const records = [record("a", 145, 5, "2026-10-30"), record("b", 150, 1, "2026-12-20")];
+
+  it("says when it is the first set", () => {
+    expect(describeMaxHint([], "Squat", "100", "5").text).toBe("This will be your first squat");
+  });
+
+  it("asks for reps first", () => {
+    expect(describeMaxHint(records, "Squat", "100", "").text).toBe("Enter your reps to see your max");
+  });
+
+  it("says when a set is a new max, and by how much", () => {
+    expect(describeMaxHint(records, "Squat", "147.5", "5")).toEqual({
+      text: "New 5-rep max, up 2.5 kg",
+      isNewMax: true,
+    });
+  });
+
+  it("states the current max otherwise", () => {
+    expect(describeMaxHint(records, "Squat", "100", "5").text).toBe("Your 5-rep max is 145 kg");
+    expect(describeMaxHint(records, "Squat", "", "8").text).toBe("No 8-rep max yet");
+    expect(describeMaxHint(records, "Squat", "100", "8").text).toBe("New 8-rep max");
+  });
+
+  it("does not call an unusable weight a max", () => {
+    expect(describeMaxHint(records, "Squat", "200.3", "5").isNewMax).toBe(false);
   });
 });
